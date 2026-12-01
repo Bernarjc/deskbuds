@@ -49,12 +49,11 @@ public sealed class JlRcspCaptureTests
         var items = JlRcsp.ParseLtv(frame.Payload).ToDictionary(item => item.Type, item => item.Value);
         Assert.AreEqual("QCY Buds", System.Text.Encoding.UTF8.GetString(items[QcyBudsRcsp.SettingName]));
         var keys = QcyBudsRcsp.ParseKeys(items[QcyBudsRcsp.SettingKeys]);
-        Assert.AreEqual(10, keys.Count, "Gestos 0x81–0x85 (chamada) ficam de fora.");
+        Assert.AreEqual(6, keys.Count, "Só clique único, duplo e triplo, como no app oficial.");
         Assert.AreEqual((byte)QcyKeyAction.PlayPause, keys[0x03]);
         Assert.AreEqual((byte)QcyKeyAction.VoiceAssistant, keys[0x05]);
         Assert.AreEqual((byte)QcyKeyAction.GameMode, keys[0x06]);
-        Assert.AreEqual((byte)QcyKeyAction.PreviousTrack, keys[0x09]);
-        Assert.AreEqual((byte)QcyKeyAction.NextTrack, keys[0x0A]);
+        Assert.IsFalse(keys.ContainsKey(0x07) || keys.ContainsKey(0x09), "Gestos 4 e 5 não são editáveis no app oficial.");
     }
 
     [TestMethod]
@@ -111,7 +110,7 @@ public sealed class JlRcspClientTests
         Assert.AreEqual((byte)0, state.EqualizerPreset, "Modo 1 do RCSP = preset 0 (Padrão).");
         Assert.IsTrue(state.IsAutoPowerOffNever);
         Assert.AreEqual((byte)8, state.ToneVolume);
-        Assert.AreEqual(10, state.KeyFunctions.Count);
+        Assert.AreEqual(6, state.KeyFunctions.Count);
         Assert.AreEqual(FeatureStatus.Confirmed, state.Status(QcyFeature.GameMode));
         Assert.AreEqual(FeatureStatus.Confirmed, state.Status(QcyFeature.KeyFunctions));
         Assert.IsTrue(state.CanSelectEqualizerPreset);
@@ -170,7 +169,10 @@ public sealed class JlRcspClientTests
 
         Assert.AreEqual(WriteOutcome.Confirmed, await client.SetKeyFunctionsAsync(new Dictionary<byte, byte> { [0x01] = 0x02 }));
         Assert.AreEqual((byte)0x02, client.State.KeyFunctions[0x01]);
-        Assert.AreEqual((byte)QcyKeyAction.NextTrack, client.State.KeyFunctions[0x0A]);
+        Assert.AreEqual((byte)QcyKeyAction.GameMode, client.State.KeyFunctions[0x06]);
+        await Assert.ThrowsExactlyAsync<ArgumentException>(
+            () => client.SetKeyFunctionsAsync(new Dictionary<byte, byte> { [0x09] = 0x01 }),
+            "Gesto que o app oficial não expõe não pode ser gravado.");
     }
 
     [TestMethod]

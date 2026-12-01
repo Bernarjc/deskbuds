@@ -280,13 +280,20 @@ public static class QcyBudsRcsp
     public static (byte Side, byte Gesture) FromKeyId(byte keyId) =>
         ((byte)((keyId - 1) % 2 + 1), (byte)((keyId - 1) / 2 + 1));
 
-    /// <summary>Gestos do tipo 02: trincas (lado, gesto, função). Gestos 0x81–0x85 (chamadas) são ignorados.</summary>
+    /// <summary>
+    /// Gestos que o app oficial deixa editar no QCY Buds: clique único (1), duplo (2) e triplo (3).
+    /// O fone também guarda os gestos 4 e 5 e os de chamada (0x81–0x85), mas o app oficial não os
+    /// mostra nem altera, então o DeskBuds também não (confirmado pela tela do app em 2026-12-01).
+    /// </summary>
+    public const byte MaxEditableGesture = 3;
+
+    /// <summary>Gestos do tipo 02: trincas (lado, gesto, função). Só os editáveis entram no mapa.</summary>
     public static IReadOnlyDictionary<byte, byte> ParseKeys(byte[] value)
     {
         var result = new SortedDictionary<byte, byte>();
         for (var offset = 0; offset + 3 <= value.Length; offset += 3)
         {
-            if (ToKeyId(value[offset], value[offset + 1]) is byte keyId)
+            if (value[offset + 1] <= MaxEditableGesture && ToKeyId(value[offset], value[offset + 1]) is byte keyId)
             {
                 result[keyId] = value[offset + 2];
             }
