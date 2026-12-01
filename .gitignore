@@ -16,3 +16,6 @@ artifacts/
 *.cfa
 btsnoop_hci*
 captures/
+
+# Material de divulgação (vídeos, imagens) fica fora do repositório.
+marketing/

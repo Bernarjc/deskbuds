@@ -92,8 +92,11 @@ public sealed class JlRcspDeviceClient : IQcyDeviceClient
     public async Task<WriteOutcome> SetGameModeAsync(bool enabled, CancellationToken cancellationToken = default)
     {
         await SetSettingAsync(QcyBudsRcsp.SetGameModePayload(enabled), cancellationToken);
-        await ReadSettingsAsync(QcyBudsRcsp.MaskFor(QcyBudsRcsp.SettingGameMode), cancellationToken);
-        return State.GameMode == enabled
+        var applied = await WaitUntilAsync(
+            () => ReadSettingsAsync(QcyBudsRcsp.MaskFor(QcyBudsRcsp.SettingGameMode), cancellationToken),
+            () => State.GameMode == enabled,
+            cancellationToken);
+        return applied
             ? WriteOutcome.Confirmed
             : throw new DeviceRejectedException($"O fone continua com o modo jogo {(State.GameMode == true ? "ligado" : "desligado")}.");
     }
@@ -103,9 +106,11 @@ public sealed class JlRcspDeviceClient : IQcyDeviceClient
         var mode = (byte)(presetIndex + 1);
         var response = await SendAsync(JlRcsp.OpSetSysInfo, QcyBudsRcsp.SetEqualizerModePayload(mode), cancellationToken);
         EnsureOk(response, "preset de EQ");
-        await Task.Delay(150, cancellationToken);
-        await ReadEqualizerAsync(cancellationToken);
-        return State.EqualizerPreset == presetIndex
+        var applied = await WaitUntilAsync(
+            () => ReadEqualizerAsync(cancellationToken),
+            () => State.EqualizerPreset == presetIndex,
+            cancellationToken);
+        return applied
             ? WriteOutcome.Confirmed
             : throw new DeviceRejectedException($"O fone informou o preset {State.EqualizerPreset}, mas o app pediu {presetIndex}.");
     }
@@ -124,7 +129,10 @@ public sealed class JlRcspDeviceClient : IQcyDeviceClient
             await SetSettingAsync(QcyBudsRcsp.SetGesturePayload(side, gesture, function), cancellationToken);
         }
 
-        await ReadSettingsAsync(QcyBudsRcsp.MaskFor(QcyBudsRcsp.SettingKeys), cancellationToken);
+        await WaitUntilAsync(
+            () => ReadSettingsAsync(QcyBudsRcsp.MaskFor(QcyBudsRcsp.SettingKeys), cancellationToken),
+            () => changes.All(pair => State.KeyFunctions.TryGetValue(pair.Key, out var value) && value == pair.Value),
+            cancellationToken);
         foreach (var (keyId, function) in changes)
         {
             if (!State.KeyFunctions.TryGetValue(keyId, out var read) || read != function)
@@ -208,6 +216,26 @@ public sealed class JlRcspDeviceClient : IQcyDeviceClient
     }
 
     // ---------------- implementação ----------------
+
+    /// <summary>
+    /// O QCY Buds aceita o comando (status 00) mas aplica um instante depois: uma releitura
+    /// imediata devolvia o valor antigo e o app acusava recusa. Relê até 6 vezes (~1,5 s).
+    /// Observado em hardware real em 2026-12-01.
+    /// </summary>
+    private static async Task<bool> WaitUntilAsync(Func<Task> read, Func<bool> matches, CancellationToken cancellationToken)
+    {
+        for (var attempt = 0; attempt < 6; attempt++)
+        {
+            await Task.Delay(attempt == 0 ? 150 : 250, cancellationToken);
+            await read();
+            if (matches())
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
 
     private static Task<WriteOutcome> NotCaptured(string feature) =>
         throw new NotSupportedException($"{feature}: comando ainda não observado no app oficial deste fone.");

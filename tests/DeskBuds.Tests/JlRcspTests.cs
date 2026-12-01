@@ -132,6 +132,17 @@ public sealed class JlRcspClientTests
     }
 
     [TestMethod]
+    public async Task GameModeIsConfirmedWhenDeviceAppliesLate()
+    {
+        // Regressão vista em hardware: a releitura imediata devolvia o valor antigo.
+        var fake = new FakeJlBuds { ApplyAfterReads = 3 };
+        await using var client = await Connect(fake);
+
+        Assert.AreEqual(WriteOutcome.Confirmed, await client.SetGameModeAsync(true));
+        Assert.AreEqual(true, client.State.GameMode);
+    }
+
+    [TestMethod]
     public async Task PresetUsesOneBasedModeAndIsConfirmed()
     {
         var fake = new FakeJlBuds();
@@ -193,6 +204,12 @@ internal sealed class FakeJlBuds : IBluetoothDeviceConnection
 
     public byte EqualizerMode { get; private set; } = 1;
     public bool IgnoreSettingWrites { get; init; }
+
+    /// <summary>Como o hardware real: o modo jogo só muda depois de algumas leituras.</summary>
+    public int ApplyAfterReads { get; init; }
+
+    private byte? _pendingGameMode;
+    private int _readsUntilApply;
     public List<JlRcspFrame> Sent { get; } = [];
 
     public string Name => "QCY Buds-APP";
@@ -223,6 +240,12 @@ internal sealed class FakeJlBuds : IBluetoothDeviceConnection
         {
             case JlRcsp.OpGetSettings:
                 var mask = System.Buffers.Binary.BinaryPrimitives.ReadUInt32BigEndian(payload);
+                if (_pendingGameMode is byte pending && --_readsUntilApply <= 0)
+                {
+                    _gameMode = pending;
+                    _pendingGameMode = null;
+                }
+
                 var items = new List<byte>();
                 if ((mask & 1u << 0) != 0) items.AddRange(JlRcsp.Ltv(0x00, [100, 100, 0]));
                 if ((mask & 1u << 1) != 0) items.AddRange(JlRcsp.Ltv(0x01, "QCY Buds"u8));
@@ -234,7 +257,15 @@ internal sealed class FakeJlBuds : IBluetoothDeviceConnection
                 var ltv = JlRcsp.ParseLtv(payload)[0];
                 if (!IgnoreSettingWrites)
                 {
-                    if (ltv.Type == 0x05) _gameMode = ltv.Value[0];
+                    if (ltv.Type == 0x05 && ApplyAfterReads > 0)
+                    {
+                        _pendingGameMode = ltv.Value[0];
+                        _readsUntilApply = ApplyAfterReads;
+                    }
+                    else if (ltv.Type == 0x05)
+                    {
+                        _gameMode = ltv.Value[0];
+                    }
                     if (ltv.Type == 0x02)
                     {
                         for (var offset = 0; offset + 3 <= _keys.Length; offset += 3)

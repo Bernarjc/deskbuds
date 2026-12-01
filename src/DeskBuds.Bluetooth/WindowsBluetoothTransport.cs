@@ -217,7 +217,7 @@ public sealed class WindowsBluetoothTransport : IBluetoothTransport
         foreach (var address in candidates)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            var attempt = await TryOpenAsync(address, cancellationToken);
+            var attempt = await TryOpenWithTimeoutAsync(address, cancellationToken);
             if (attempt.Connection is not null)
             {
                 return attempt.Connection;
@@ -235,7 +235,7 @@ public sealed class WindowsBluetoothTransport : IBluetoothTransport
             for (var retry = 1; retry <= 3; retry++)
             {
                 await Task.Delay(TimeSpan.FromSeconds(1.5 * retry), cancellationToken);
-                var attempt = await TryOpenAsync(control, cancellationToken);
+                var attempt = await TryOpenWithTimeoutAsync(control, cancellationToken);
                 if (attempt.Connection is not null)
                 {
                     return attempt.Connection;
@@ -251,6 +251,26 @@ public sealed class WindowsBluetoothTransport : IBluetoothTransport
     }
 
     private readonly record struct OpenAttempt(IBluetoothDeviceConnection? Connection, bool ReachedGatt, string Diagnostic);
+
+    private static readonly TimeSpan AttemptTimeout = TimeSpan.FromSeconds(12);
+
+    /// <summary>
+    /// Correção: sem limite, um endereço que não responde prendia a conexão por minutos
+    /// (o Windows espera muito antes de desistir do GATT), e o app parecia travado.
+    /// </summary>
+    private static async Task<OpenAttempt> TryOpenWithTimeoutAsync(ulong address, CancellationToken cancellationToken)
+    {
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        timeout.CancelAfter(AttemptTimeout);
+        try
+        {
+            return await TryOpenAsync(address, timeout.Token);
+        }
+        catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
+        {
+            return new(null, false, $"{QcyAdvertisement.RedactAddress(address)}: sem resposta em {AttemptTimeout.TotalSeconds:0} s");
+        }
+    }
 
     private static async Task<OpenAttempt> TryOpenAsync(ulong address, CancellationToken cancellationToken)
     {
