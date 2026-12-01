@@ -1,0 +1,38 @@
+name: Relatar um problema
+description: Algo não funcionou com o seu fone.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Obrigado por ajudar! **Nunca cole endereços Bluetooth (MAC) nem arquivos bugreport/btsnoop aqui.**
+        O registro do Laboratório do DeskBuds já sai sem endereços e pode ser colado com segurança.
+  - type: input
+    id: modelo
+    attributes:
+      label: Modelo do fone
+      description: Como aparece no app oficial (ex.: QCY Buds) e o "ID do produto", se souber.
+    validations:
+      required: true
+  - type: input
+    id: firmware
+    attributes:
+      label: Versão do firmware
+      placeholder: V0.2.0.5
+  - type: input
+    id: windows
+    attributes:
+      label: Versão do Windows e do DeskBuds
+      placeholder: Windows 11 24H2 · DeskBuds 0.1.0
+  - type: textarea
+    id: problema
+    attributes:
+      label: O que aconteceu e o que você esperava
+    validations:
+      required: true
+  - type: textarea
+    id: registro
+    attributes:
+      label: Registro do Laboratório (opcional)
+      description: Laboratório › Tráfego ao vivo › Exportar.
+      render: text

@@ -1,0 +1,18 @@
+[Bb]in/
+[Oo]bj/
+.vs/
+.vscode/*
+!.vscode/extensions.json
+*.user
+*.suo
+artifacts/
+[Tt]est[Rr]esult*/
+*.trx
+*.binlog
+*.log
+*.nupkg
+# Capturas de protocolo podem conter endereços Bluetooth: nunca versionar.
+*.btsnoop
+*.cfa
+btsnoop_hci*
+captures/

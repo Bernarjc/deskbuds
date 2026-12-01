@@ -1,0 +1,15 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/DeskBuds.App/DeskBuds.App.csproj" />
+    <Project Path="src/DeskBuds.Bluetooth/DeskBuds.Bluetooth.csproj" />
+    <Project Path="src/DeskBuds.Core/DeskBuds.Core.csproj" />
+    <Project Path="src/DeskBuds.Device/DeskBuds.Device.csproj" />
+    <Project Path="src/DeskBuds.Protocol/DeskBuds.Protocol.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/DeskBuds.Tests/DeskBuds.Tests.csproj" />
+  </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/DeskBuds.Probe/DeskBuds.Probe.csproj" />
+  </Folder>
+</Solution>

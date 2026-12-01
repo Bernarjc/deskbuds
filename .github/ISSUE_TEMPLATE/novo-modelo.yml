@@ -1,0 +1,21 @@
+name: Pedir suporte a outro modelo
+description: Seu fone ainda não é suportado e você pode ajudar com uma captura.
+labels: [novo-modelo]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Novos modelos são adicionados a partir de capturas do app oficial (guia em docs/protocolo-qcy-buds.md).
+        **Não publique o arquivo btsnoop/bugreport aqui:** ele contém dados do seu celular. Envie o arquivo por e-mail para deskbuds.app@gmail.com.
+  - type: input
+    id: modelo
+    attributes:
+      label: Marca e modelo do fone
+    validations:
+      required: true
+  - type: textarea
+    id: probe
+    attributes:
+      label: Saída de "deskbuds-probe scan" e "deskbuds-probe gatt"
+      description: Os endereços já aparecem mascarados (••:••:…).
+      render: text

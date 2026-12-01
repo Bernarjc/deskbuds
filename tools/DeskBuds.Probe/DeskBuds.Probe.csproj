@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>$(WindowsTargetFramework)</TargetFramework>
+    <TargetPlatformMinVersion>$(WindowsMinVersion)</TargetPlatformMinVersion>
+    <SupportedOSPlatformVersion>$(WindowsMinVersion)</SupportedOSPlatformVersion>
+    <AssemblyName>deskbuds-probe</AssemblyName>
+    <RootNamespace>DeskBuds.Probe</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\DeskBuds.Bluetooth\DeskBuds.Bluetooth.csproj" />
+    <ProjectReference Include="..\..\src\DeskBuds.Core\DeskBuds.Core.csproj" />
+  </ItemGroup>
+</Project>

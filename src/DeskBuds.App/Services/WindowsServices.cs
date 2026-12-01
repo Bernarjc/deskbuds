@@ -1,0 +1,208 @@
+using System.Diagnostics;
+using System.Runtime.InteropServices;
+using Microsoft.Win32;
+
+namespace DeskBuds.App.Services;
+
+/// <summary>Início com o Windows pela chave Run do usuário (sem administrador).</summary>
+public sealed class WindowsStartupService
+{
+    public const string StartupArgument = "--startup";
+    private const string RunKeyPath = @"Software\Microsoft\Windows\CurrentVersion\Run";
+    private const string RunValueName = "DeskBuds";
+
+    /// <summary>Nome usado antes da troca de marca; a entrada antiga aponta para um .exe que não existe mais.</summary>
+    private const string LegacyRunValueName = "OpenQCY DeskBuds";
+
+    /// <summary>Remove a entrada de inicialização antiga e, se ela existia, recria com o nome novo.</summary>
+    public void MigrateLegacyEntry()
+    {
+        using var key = Registry.CurrentUser.OpenSubKey(RunKeyPath, writable: true);
+        if (key?.GetValue(LegacyRunValueName) is null)
+        {
+            return;
+        }
+
+        key.DeleteValue(LegacyRunValueName, throwOnMissingValue: false);
+        key.SetValue(RunValueName, BuildCommand(), RegistryValueKind.String);
+    }
+
+    public bool IsEnabled
+    {
+        get
+        {
+            using var key = Registry.CurrentUser.OpenSubKey(RunKeyPath, writable: false);
+            return string.Equals(key?.GetValue(RunValueName) as string, BuildCommand(), StringComparison.OrdinalIgnoreCase);
+        }
+    }
+
+    public void SetEnabled(bool enabled)
+    {
+        using var key = Registry.CurrentUser.CreateSubKey(RunKeyPath, writable: true)
+            ?? throw new InvalidOperationException("Não foi possível abrir as configurações de inicialização do Windows.");
+        if (enabled)
+        {
+            key.SetValue(RunValueName, BuildCommand(), RegistryValueKind.String);
+        }
+        else
+        {
+            key.DeleteValue(RunValueName, throwOnMissingValue: false);
+        }
+    }
+
+    public static bool IsStartupLaunch(IEnumerable<string> arguments) =>
+        arguments.Skip(1).Any(argument => string.Equals(argument, StartupArgument, StringComparison.OrdinalIgnoreCase));
+
+    private static string BuildCommand()
+    {
+        var path = Environment.ProcessPath ?? throw new InvalidOperationException("Caminho do executável indisponível.");
+        if (path.Contains('"'))
+        {
+            throw new InvalidOperationException("O caminho do app contém aspas.");
+        }
+
+        return $"\"{path}\" {StartupArgument}";
+    }
+}
+
+/// <summary>
+/// Atalhos globais (RegisterHotKey) recebidos pela janela principal, mesmo oculta na bandeja.
+/// </summary>
+public sealed partial class HotkeyService : IDisposable
+{
+    public const uint ModAlt = 0x0001;
+    public const uint ModControl = 0x0002;
+    public const uint ModShift = 0x0004;
+    public const uint ModWin = 0x0008;
+    private const uint ModNoRepeat = 0x4000;
+    private const uint WmHotkey = 0x0312;
+    private const nuint SubclassId = 0xDE5B;
+
+    private readonly nint _window;
+    private readonly Dictionary<int, Action> _handlers = [];
+    private readonly SubclassProc _procedure;
+    private int _nextId = 0x5100;
+    private bool _installed;
+
+    public HotkeyService(nint window)
+    {
+        _window = window;
+        _procedure = WindowProcedure;
+    }
+
+    /// <returns>false se outro programa já usa a combinação.</returns>
+    public bool Register(uint modifiers, uint virtualKey, Action handler)
+    {
+        if (!_installed)
+        {
+            _installed = SetWindowSubclass(_window, _procedure, SubclassId, 0);
+        }
+
+        var id = _nextId++;
+        if (!RegisterHotKey(_window, id, modifiers | ModNoRepeat, virtualKey))
+        {
+            return false;
+        }
+
+        _handlers[id] = handler;
+        return true;
+    }
+
+    public void UnregisterAll()
+    {
+        foreach (var id in _handlers.Keys)
+        {
+            UnregisterHotKey(_window, id);
+        }
+
+        _handlers.Clear();
+    }
+
+    public static string Describe(uint modifiers, uint virtualKey)
+    {
+        var parts = new List<string>();
+        if ((modifiers & ModControl) != 0) parts.Add("Ctrl");
+        if ((modifiers & ModAlt) != 0) parts.Add("Alt");
+        if ((modifiers & ModShift) != 0) parts.Add("Shift");
+        if ((modifiers & ModWin) != 0) parts.Add("Win");
+        parts.Add(((char)virtualKey).ToString());
+        return string.Join(" + ", parts);
+    }
+
+    public void Dispose()
+    {
+        UnregisterAll();
+        if (_installed)
+        {
+            RemoveWindowSubclass(_window, _procedure, SubclassId);
+            _installed = false;
+        }
+    }
+
+    private nint WindowProcedure(nint window, uint message, nint wParam, nint lParam, nuint id, nuint data)
+    {
+        if (message == WmHotkey && _handlers.TryGetValue((int)wParam, out var handler))
+        {
+            handler();
+            return 0;
+        }
+
+        return DefSubclassProc(window, message, wParam, lParam);
+    }
+
+    private delegate nint SubclassProc(nint window, uint message, nint wParam, nint lParam, nuint id, nuint data);
+
+    [DllImport("user32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool RegisterHotKey(nint window, int id, uint modifiers, uint virtualKey);
+
+    [DllImport("user32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool UnregisterHotKey(nint window, int id);
+
+    [DllImport("comctl32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool SetWindowSubclass(nint window, SubclassProc procedure, nuint id, nuint data);
+
+    [DllImport("comctl32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool RemoveWindowSubclass(nint window, SubclassProc procedure, nuint id);
+
+    [DllImport("comctl32.dll")]
+    private static extern nint DefSubclassProc(nint window, uint message, nint wParam, nint lParam);
+}
+
+/// <summary>Nome do processo da janela em primeiro plano (para o modo jogo automático).</summary>
+public static partial class ForegroundProcess
+{
+    public static string? GetName()
+    {
+        var window = GetForegroundWindow();
+        if (window == 0)
+        {
+            return null;
+        }
+
+        _ = GetWindowThreadProcessId(window, out var processId);
+        if (processId == 0 || processId == Environment.ProcessId)
+        {
+            return null;
+        }
+
+        try
+        {
+            using var process = Process.GetProcessById((int)processId);
+            return process.ProcessName;
+        }
+        catch (Exception exception) when (exception is ArgumentException or InvalidOperationException)
+        {
+            return null;
+        }
+    }
+
+    [DllImport("user32.dll")]
+    private static extern nint GetForegroundWindow();
+
+    [DllImport("user32.dll")]
+    private static extern uint GetWindowThreadProcessId(nint window, out uint processId);
+}

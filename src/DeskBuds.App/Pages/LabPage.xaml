@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Page
+    x:Class="DeskBuds.App.Pages.LabPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:vm="using:DeskBuds.App.ViewModels"
+    xmlns:core="using:DeskBuds.Core"
+    Background="Transparent">
+
+    <ScrollViewer Style="{StaticResource PageScrollStyle}">
+        <StackPanel MaxWidth="980" Padding="32,20,32,40" Spacing="18">
+            <StackPanel>
+                <TextBlock Style="{StaticResource PageTitleStyle}" Text="Laboratório de protocolo" />
+                <TextBlock Margin="0,4,0,0" Foreground="{StaticResource DeskMutedBrush}" TextWrapping="Wrap"
+                           Text="Veja exatamente o que o app e o fone trocam, descubra o que o seu firmware suporta e transforme capturas do app oficial em botões." />
+            </StackPanel>
+
+            <Border Style="{StaticResource CardStyle}">
+                <StackPanel Spacing="10">
+                    <Grid>
+                        <TextBlock Style="{StaticResource CardTitleStyle}" Text="Tráfego ao vivo" />
+                        <StackPanel HorizontalAlignment="Right" Orientation="Horizontal" Spacing="8">
+                            <ToggleButton Content="Pausar" IsChecked="{x:Bind ViewModel.TracePaused, Mode=TwoWay}" />
+                            <Button Content="Limpar" Command="{x:Bind ViewModel.ClearTraceCommand}" />
+                            <Button Content="Exportar…" Click="ExportTrace_Click" />
+                        </StackPanel>
+                    </Grid>
+                    <ListView x:Name="TraceList" Height="300" ItemsSource="{x:Bind ViewModel.Trace}" SelectionMode="None" Background="#22000000" CornerRadius="10">
+                        <ListView.ItemContainerStyle>
+                            <Style TargetType="ListViewItem">
+                                <Setter Property="MinHeight" Value="22" />
+                                <Setter Property="Padding" Value="8,0" />
+                            </Style>
+                        </ListView.ItemContainerStyle>
+                        <ListView.ItemTemplate>
+                            <DataTemplate x:DataType="vm:TraceLine">
+                                <Grid ColumnSpacing="10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="92" />
+                                        <ColumnDefinition Width="40" />
+                                        <ColumnDefinition Width="44" />
+                                        <ColumnDefinition Width="2*" />
+                                        <ColumnDefinition Width="3*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Style="{StaticResource MonoStyle}" Foreground="{StaticResource DeskMutedBrush}" Text="{x:Bind Time}" />
+                                    <TextBlock Grid.Column="1" Style="{StaticResource MonoStyle}" Foreground="{StaticResource DeskAccentBrush}" Text="{x:Bind Direction}" />
+                                    <TextBlock Grid.Column="2" Style="{StaticResource MonoStyle}" Text="{x:Bind Channel}" />
+                                    <TextBlock Grid.Column="3" Style="{StaticResource MonoStyle}" Text="{x:Bind Hex}" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Grid.Column="4" Style="{StaticResource MonoStyle}" Foreground="{StaticResource DeskMutedBrush}" Text="{x:Bind Description}" TextTrimming="CharacterEllipsis" />
+                                </Grid>
+                            </DataTemplate>
+                        </ListView.ItemTemplate>
+                    </ListView>
+                    <TextBlock Style="{StaticResource CaptionStyle}" Text="Endereços Bluetooth nunca aparecem neste registro, então ele pode ser compartilhado em relatórios de problema." />
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource CardStyle}">
+                <StackPanel Spacing="10">
+                    <TextBlock Style="{StaticResource CardTitleStyle}" Text="Consultar o fone (somente leitura)" />
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <TextBox Width="120" Header="Opcode (hex)" Text="{x:Bind ViewModel.QueryOpcodeText, Mode=TwoWay}" />
+                        <Button VerticalAlignment="Bottom" Content="Consultar" Command="{x:Bind ViewModel.RunQueryCommand}" />
+                    </StackPanel>
+                    <TextBlock Style="{StaticResource CaptionStyle}">
+                        <Run Text="Lista segura: " /><Run FontFamily="Cascadia Mono, Consolas" Text="{x:Bind ViewModel.SafeQueryList}" />
+                    </TextBlock>
+                    <TextBlock Style="{StaticResource MonoStyle}" TextWrapping="Wrap" Text="{x:Bind ViewModel.LabResult, Mode=OneWay}" />
+                    <Expander HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Header="Características do serviço A001">
+                        <TextBlock Style="{StaticResource MonoStyle}" Text="{x:Bind ViewModel.CharacteristicsText, Mode=OneWay}" />
+                    </Expander>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource CardStyle}" BorderBrush="#55F2B84B">
+                <StackPanel Spacing="10">
+                    <TextBlock Style="{StaticResource CardTitleStyle}" Text="Modo avançado" />
+                    <ToggleSwitch Header="Permitir enviar quadros arbitrários ao fone" IsOn="{x:Bind ViewModel.LabAdvancedMode, Mode=TwoWay}" />
+                    <TextBlock Style="{StaticResource CaptionStyle}" Text="Envie apenas quadros capturados do app oficial no seu próprio fone. Comandos de firmware ficam fora do escopo e nunca devem ser enviados daqui." />
+                    <StackPanel Orientation="Horizontal" Spacing="8" IsHitTestVisible="{x:Bind ViewModel.LabAdvancedMode, Mode=OneWay}">
+                        <TextBox Width="360" Header="Quadro (hex)" PlaceholderText="FF 03 09 01 01" Text="{x:Bind ViewModel.RawFrameText, Mode=TwoWay}" />
+                        <Button VerticalAlignment="Bottom" Content="Enviar" Command="{x:Bind ViewModel.SendRawFrameCommand}" />
+                    </StackPanel>
+
+                    <TextBlock Margin="0,8,0,0" Style="{StaticResource CardTitleStyle}" FontSize="14" Text="Ações personalizadas" />
+                    <TextBlock Style="{StaticResource CaptionStyle}" Text="Ex.: capture o 'Localizar fone' do app oficial, cole o quadro aqui e ganhe um botão no PC." />
+                    <ItemsControl ItemsSource="{x:Bind ViewModel.CustomActions}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="core:CustomAction">
+                                <Grid Margin="0,2" Padding="12,6" Background="{StaticResource DeskSubtleFillBrush}" CornerRadius="10" ColumnSpacing="8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="{x:Bind Name}" />
+                                        <TextBlock Style="{StaticResource MonoStyle}" Foreground="{StaticResource DeskMutedBrush}" Text="{x:Bind FrameHex}" />
+                                    </StackPanel>
+                                    <Button Grid.Column="1" Content="Executar" Tag="{x:Bind}" Click="RunAction_Click" />
+                                    <Button Grid.Column="2" Tag="{x:Bind}" Click="RemoveAction_Click" ToolTipService.ToolTip="Excluir">
+                                        <FontIcon Glyph="&#xE74D;" FontSize="13" />
+                                    </Button>
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <TextBox Width="200" PlaceholderText="Nome" Text="{x:Bind ViewModel.NewActionName, Mode=TwoWay}" />
+                        <TextBox Width="260" PlaceholderText="Quadro FF..." Text="{x:Bind ViewModel.NewActionFrame, Mode=TwoWay}" />
+                        <Button Content="Adicionar" Command="{x:Bind ViewModel.AddCustomActionCommand}" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource CardStyle}">
+                <StackPanel Spacing="10">
+                    <TextBlock Style="{StaticResource CardTitleStyle}" Text="Captura do app oficial (Android)" />
+                    <TextBlock Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"
+                               Text="1. No celular: Opções do desenvolvedor › ative 'Registro de rastreamento HCI Bluetooth'. 2. Desligue e ligue o Bluetooth. 3. No app QCY, faça UMA ação por vez (ex.: Localizar fone esquerdo) anotando o horário. 4. Gere um relatório de bug (adb bugreport) e extraia FS/data/misc/bluetooth/logs/btsnoop_hci.log. 5. Carregue o arquivo aqui." />
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Button Content="Carregar btsnoop_hci.log…" Click="LoadCapture_Click" />
+                    </StackPanel>
+                    <TextBlock Style="{StaticResource CaptionStyle}" Text="{x:Bind ViewModel.CaptureSummary, Mode=OneWay}" />
+                    <ListView MaxHeight="280" ItemsSource="{x:Bind ViewModel.CaptureLines}" SelectionMode="Single" Background="#22000000" CornerRadius="10">
+                        <ListView.ItemTemplate>
+                            <DataTemplate x:DataType="x:String">
+                                <TextBlock Style="{StaticResource MonoStyle}" Text="{x:Bind}" />
+                            </DataTemplate>
+                        </ListView.ItemTemplate>
+                    </ListView>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</Page>

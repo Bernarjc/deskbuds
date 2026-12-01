@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Application
+    x:Class="DeskBuds.App.App"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    RequestedTheme="Dark">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <XamlControlsResources xmlns="using:Microsoft.UI.Xaml.Controls" />
+            </ResourceDictionary.MergedDictionaries>
+
+            <Color x:Key="DeskBackgroundColor">#FF0A1016</Color>
+            <Color x:Key="DeskCardColor">#B81E2730</Color>
+            <Color x:Key="DeskStrokeColor">#22FFFFFF</Color>
+            <Color x:Key="DeskMutedColor">#FFA3AEB8</Color>
+            <Color x:Key="DeskAccentColor">#FF4FD8AE</Color>
+            <Color x:Key="DeskAccentStrongColor">#FF22B88C</Color>
+            <Color x:Key="DeskWarningColor">#FFF2B84B</Color>
+
+            <SolidColorBrush x:Key="DeskBackgroundBrush" Color="{StaticResource DeskBackgroundColor}" />
+            <SolidColorBrush x:Key="DeskCardBrush" Color="{StaticResource DeskCardColor}" />
+            <SolidColorBrush x:Key="DeskStrokeBrush" Color="{StaticResource DeskStrokeColor}" />
+            <SolidColorBrush x:Key="DeskMutedBrush" Color="{StaticResource DeskMutedColor}" />
+            <SolidColorBrush x:Key="DeskAccentBrush" Color="{StaticResource DeskAccentColor}" />
+            <SolidColorBrush x:Key="DeskAccentStrongBrush" Color="{StaticResource DeskAccentStrongColor}" />
+            <SolidColorBrush x:Key="DeskWarningBrush" Color="{StaticResource DeskWarningColor}" />
+            <SolidColorBrush x:Key="DeskSubtleFillBrush" Color="#10FFFFFF" />
+
+            <Style x:Key="CardStyle" TargetType="Border">
+                <Setter Property="Background" Value="{StaticResource DeskCardBrush}" />
+                <Setter Property="BorderBrush" Value="{StaticResource DeskStrokeBrush}" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="CornerRadius" Value="20" />
+                <Setter Property="Padding" Value="22" />
+            </Style>
+
+            <Style x:Key="TileStyle" TargetType="Border">
+                <Setter Property="Background" Value="{StaticResource DeskSubtleFillBrush}" />
+                <Setter Property="CornerRadius" Value="14" />
+                <Setter Property="Padding" Value="14,12" />
+            </Style>
+
+            <Style x:Key="PageTitleStyle" TargetType="TextBlock">
+                <Setter Property="FontFamily" Value="Segoe UI Variable Display" />
+                <Setter Property="FontSize" Value="28" />
+                <Setter Property="FontWeight" Value="SemiBold" />
+                <Setter Property="TextWrapping" Value="Wrap" />
+            </Style>
+
+            <Style x:Key="CardTitleStyle" TargetType="TextBlock">
+                <Setter Property="FontSize" Value="16" />
+                <Setter Property="FontWeight" Value="SemiBold" />
+                <Setter Property="TextWrapping" Value="Wrap" />
+            </Style>
+
+            <Style x:Key="CaptionStyle" TargetType="TextBlock">
+                <Setter Property="Foreground" Value="{StaticResource DeskMutedBrush}" />
+                <Setter Property="FontSize" Value="12" />
+                <Setter Property="TextWrapping" Value="Wrap" />
+            </Style>
+
+            <Style x:Key="MonoStyle" TargetType="TextBlock">
+                <Setter Property="FontFamily" Value="Cascadia Mono, Consolas" />
+                <Setter Property="FontSize" Value="12" />
+                <Setter Property="IsTextSelectionEnabled" Value="True" />
+            </Style>
+
+            <Style x:Key="RoundIconButtonStyle" TargetType="Button">
+                <Setter Property="Width" Value="40" />
+                <Setter Property="Height" Value="40" />
+                <Setter Property="Padding" Value="0" />
+                <Setter Property="CornerRadius" Value="20" />
+                <Setter Property="Background" Value="#16FFFFFF" />
+                <Setter Property="BorderBrush" Value="{StaticResource DeskStrokeBrush}" />
+                <Setter Property="BorderThickness" Value="1" />
+            </Style>
+
+            <Style x:Key="PageScrollStyle" TargetType="ScrollViewer">
+                <Setter Property="HorizontalScrollBarVisibility" Value="Disabled" />
+                <Setter Property="VerticalScrollBarVisibility" Value="Auto" />
+            </Style>
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>
