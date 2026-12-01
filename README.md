@@ -15,11 +15,9 @@ QCY Buds, com os defeitos do original corrigidos e recursos de PC que o app do c
 > O app só envia comandos observados no app oficial e confere cada mudança lendo o fone de volta,
 > mas não há garantia de funcionamento em outros firmwares. Atualização de firmware está fora do escopo.
 
-<p align="center">
-  <img src="docs/media/deskbuds-demo.gif" width="320" alt="Demonstração do DeskBuds: bateria, equalizador, modo jogo, gestos e localizar fone">
-  <br>
-  <sub>Gravado com um QCY Buds real · <a href="https://github.com/Bernarjc/deskbuds/releases/download/v0.1.1/DeskBuds-demo.mp4">vídeo em alta qualidade (MP4)</a></sub>
-</p>
+https://github.com/user-attachments/assets/fc0aad79-d209-4e1f-bcad-7467ee489f42
+
+<p align="center"><sub>Gravado com um QCY Buds real · <a href="https://github.com/Bernarjc/deskbuds/releases/download/v0.1.1/DeskBuds-demo.mp4">baixar o vídeo (MP4)</a></sub></p>
 
 ## Download
 
