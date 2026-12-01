@@ -64,7 +64,6 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
             {
             }
 
-            RunAtStartup = SafeStartupState();
             foreach (var process in _settings.GameProcesses) GameProcesses.Add(process);
             foreach (var curve in _settings.SavedCurves) SavedCurves.Add(curve);
             foreach (var action in _settings.CustomActions) CustomActions.Add(action);
@@ -77,6 +76,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
             _syncing = false;
         }
 
+        _ = RefreshStartupStateAsync();
         _manager.Remembered = _settings.Device;
         _manager.StatusChanged += (_, message) => OnUi(() => StatusMessage = message);
         _manager.ClientChanged += (_, client) => OnUi(() => AttachClient(client));
@@ -961,16 +961,30 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
             return;
         }
 
+        _ = ApplyStartupAsync(value);
+    }
+
+    private async Task ApplyStartupAsync(bool value)
+    {
+        bool actual;
         try
         {
-            _startup.SetEnabled(value);
+            actual = await _startup.SetEnabledAsync(value);
         }
-        catch (Exception exception) when (exception is UnauthorizedAccessException or IOException or InvalidOperationException)
+        catch (Exception exception) when (exception is UnauthorizedAccessException or IOException or InvalidOperationException or System.Runtime.InteropServices.COMException)
         {
             ShowNotice("Inicialização", $"Não foi possível alterar: {exception.Message}", InfoBarSeverity.Error);
-            _syncing = true;
-            RunAtStartup = !value;
-            _syncing = false;
+            actual = !value;
+        }
+
+        if (actual != value)
+        {
+            OnUi(() =>
+            {
+                _syncing = true;
+                RunAtStartup = actual;
+                _syncing = false;
+            });
         }
     }
 
@@ -1411,16 +1425,24 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
 
     private void Persist() => _store.Save(_settings);
 
-    private bool SafeStartupState()
+    private async Task RefreshStartupStateAsync()
     {
+        bool enabled;
         try
         {
-            return _startup.IsEnabled;
+            enabled = await _startup.IsEnabledAsync();
         }
-        catch (Exception exception) when (exception is UnauthorizedAccessException or IOException or System.Security.SecurityException)
+        catch (Exception exception) when (exception is UnauthorizedAccessException or IOException or System.Security.SecurityException or System.Runtime.InteropServices.COMException)
         {
-            return false;
+            enabled = false;
         }
+
+        OnUi(() =>
+        {
+            _syncing = true;
+            RunAtStartup = enabled;
+            _syncing = false;
+        });
     }
 
     private void OnUi(Action action)

@@ -21,6 +21,27 @@
     <Description>Controle aberto e local do QCY Buds para Windows.</Description>
   </PropertyGroup>
 
+  <!-- Pacote MSIX para a Microsoft Store: tools/build-store.ps1 (ou -p:DeskBudsStore=true). -->
+  <PropertyGroup Condition="'$(DeskBudsStore)' == 'true'">
+    <WindowsPackageType>MSIX</WindowsPackageType>
+    <DefaultLanguage>pt-BR</DefaultLanguage>
+    <GenerateAppxPackageOnBuild>true</GenerateAppxPackageOnBuild>
+    <!-- A Store assina o pacote; o teste local é assinado à parte pelo script. -->
+    <AppxPackageSigningEnabled>false</AppxPackageSigningEnabled>
+    <AppxBundle>Never</AppxBundle>
+    <AppxSymbolPackageEnabled>false</AppxSymbolPackageEnabled>
+    <GenerateTestArtifacts>false</GenerateTestArtifacts>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(DeskBudsStore)' == 'true'">
+    <Content Include="Assets\Store\*.png" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(DeskBudsStore)' != 'true'">
+    <None Remove="Package.appxmanifest" />
+    <AppxManifest Remove="Package.appxmanifest" />
+  </ItemGroup>
+
   <ItemGroup>
     <Content Include="Assets\AppIcon.ico" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="Assets\AppIcon.png" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />

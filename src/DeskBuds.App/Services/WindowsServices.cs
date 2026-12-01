@@ -1,15 +1,38 @@
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 using Microsoft.Win32;
+using Microsoft.Windows.AppLifecycle;
+using Windows.ApplicationModel;
 
 namespace DeskBuds.App.Services;
 
-/// <summary>Início com o Windows pela chave Run do usuário (sem administrador).</summary>
+/// <summary>Diz se o app roda como pacote MSIX (versão da Microsoft Store).</summary>
+public static partial class AppPackage
+{
+    private const int AppModelErrorNoPackage = 15700;
+
+    public static bool IsPackaged { get; } = DetectPackaged();
+
+    private static bool DetectPackaged()
+    {
+        var length = 0;
+        return GetCurrentPackageFullName(ref length, null) != AppModelErrorNoPackage;
+    }
+
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode)]
+    private static extern int GetCurrentPackageFullName(ref int packageFullNameLength, char[]? packageFullName);
+}
+
+/// <summary>
+/// Início com o Windows: chave Run do usuário na versão portátil (sem administrador) e
+/// StartupTask do pacote na versão da Store, onde a chave Run não vale.
+/// </summary>
 public sealed class WindowsStartupService
 {
     public const string StartupArgument = "--startup";
     private const string RunKeyPath = @"Software\Microsoft\Windows\CurrentVersion\Run";
     private const string RunValueName = "DeskBuds";
+    private const string StartupTaskId = "DeskBudsStartup";
 
     /// <summary>Nome usado antes da troca de marca; a entrada antiga aponta para um .exe que não existe mais.</summary>
     private const string LegacyRunValueName = "OpenQCY DeskBuds";
@@ -17,6 +40,11 @@ public sealed class WindowsStartupService
     /// <summary>Remove a entrada de inicialização antiga e, se ela existia, recria com o nome novo.</summary>
     public void MigrateLegacyEntry()
     {
+        if (AppPackage.IsPackaged)
+        {
+            return;
+        }
+
         using var key = Registry.CurrentUser.OpenSubKey(RunKeyPath, writable: true);
         if (key?.GetValue(LegacyRunValueName) is null)
         {
@@ -27,17 +55,42 @@ public sealed class WindowsStartupService
         key.SetValue(RunValueName, BuildCommand(), RegistryValueKind.String);
     }
 
-    public bool IsEnabled
+    public async Task<bool> IsEnabledAsync()
     {
-        get
+        if (AppPackage.IsPackaged)
         {
-            using var key = Registry.CurrentUser.OpenSubKey(RunKeyPath, writable: false);
-            return string.Equals(key?.GetValue(RunValueName) as string, BuildCommand(), StringComparison.OrdinalIgnoreCase);
+            var task = await StartupTask.GetAsync(StartupTaskId);
+            return task.State is StartupTaskState.Enabled or StartupTaskState.EnabledByPolicy;
         }
+
+        using var key = Registry.CurrentUser.OpenSubKey(RunKeyPath, writable: false);
+        return string.Equals(key?.GetValue(RunValueName) as string, BuildCommand(), StringComparison.OrdinalIgnoreCase);
     }
 
-    public void SetEnabled(bool enabled)
+    /// <returns>O estado final (pode diferir do pedido se o usuário ou uma política bloquearem).</returns>
+    public async Task<bool> SetEnabledAsync(bool enabled)
     {
+        if (AppPackage.IsPackaged)
+        {
+            var task = await StartupTask.GetAsync(StartupTaskId);
+            if (!enabled)
+            {
+                task.Disable();
+                return false;
+            }
+
+            var state = await task.RequestEnableAsync();
+            return state switch
+            {
+                StartupTaskState.Enabled or StartupTaskState.EnabledByPolicy => true,
+                StartupTaskState.DisabledByUser => throw new InvalidOperationException(
+                    "o início automático foi desligado em Configurações > Aplicativos > Inicialização; ative por lá."),
+                StartupTaskState.DisabledByPolicy => throw new InvalidOperationException(
+                    "bloqueado por uma política do Windows."),
+                _ => false,
+            };
+        }
+
         using var key = Registry.CurrentUser.CreateSubKey(RunKeyPath, writable: true)
             ?? throw new InvalidOperationException("Não foi possível abrir as configurações de inicialização do Windows.");
         if (enabled)
@@ -48,10 +101,33 @@ public sealed class WindowsStartupService
         {
             key.DeleteValue(RunValueName, throwOnMissingValue: false);
         }
+
+        return enabled;
     }
 
-    public static bool IsStartupLaunch(IEnumerable<string> arguments) =>
-        arguments.Skip(1).Any(argument => string.Equals(argument, StartupArgument, StringComparison.OrdinalIgnoreCase));
+    /// <summary>Versão portátil: argumento --startup. Versão da Store: ativação pelo StartupTask.</summary>
+    public static bool IsStartupLaunch(IEnumerable<string> arguments)
+    {
+        if (arguments.Skip(1).Any(argument => string.Equals(argument, StartupArgument, StringComparison.OrdinalIgnoreCase)))
+        {
+            return true;
+        }
+
+        if (!AppPackage.IsPackaged)
+        {
+            return false;
+        }
+
+        try
+        {
+            var activation = Microsoft.Windows.AppLifecycle.AppInstance.GetCurrent().GetActivatedEventArgs();
+            return activation.Kind == ExtendedActivationKind.StartupTask;
+        }
+        catch (Exception exception) when (exception is COMException or InvalidOperationException)
+        {
+            return false;
+        }
+    }
 
     private static string BuildCommand()
     {

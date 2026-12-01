@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Manifesto do pacote MSIX (Microsoft Store). Só é usado quando o build recebe -p:DeskBudsStore=true;
+  o ZIP portátil continua sem pacote.
+
+  Identity Name / Publisher: os valores abaixo são de TESTE LOCAL (com -Install, o script assina o
+  pacote com um certificado de teste "CN=DeskBuds Local Test" criado nesta máquina).
+  Para a Store, use os valores reservados no Partner Center (Identidade do produto). O script
+  tools/build-store.ps1 os recebe por parâmetro e restaura este arquivo ao terminar.
+  Version: o script usa a de Directory.Build.props (o último número precisa ser 0).
+-->
+<Package
+  xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+  xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+  xmlns:desktop="http://schemas.microsoft.com/appx/manifest/desktop/windows10"
+  xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+  IgnorableNamespaces="uap desktop rescap">
+
+  <Identity
+    Name="DeskBuds.Local"
+    Publisher="CN=DeskBuds Local Test"
+    Version="0.1.3.0" />
+
+  <Properties>
+    <DisplayName>DeskBuds</DisplayName>
+    <PublisherDisplayName>Bernardino JC</PublisherDisplayName>
+    <Logo>Assets\Store\StoreLogo.png</Logo>
+  </Properties>
+
+  <Dependencies>
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.19041.0" MaxVersionTested="10.0.26100.0" />
+  </Dependencies>
+
+  <Resources>
+    <Resource Language="x-generate" />
+  </Resources>
+
+  <Applications>
+    <Application Id="App" Executable="$targetnametoken$.exe" EntryPoint="$targetentrypoint$">
+      <uap:VisualElements
+        DisplayName="DeskBuds"
+        Description="Controle para fones QCY no Windows: bateria, equalizador, gestos e modo jogo."
+        BackgroundColor="transparent"
+        Square150x150Logo="Assets\Store\Square150x150Logo.png"
+        Square44x44Logo="Assets\Store\Square44x44Logo.png">
+        <uap:DefaultTile Wide310x150Logo="Assets\Store\Wide310x150Logo.png" />
+      </uap:VisualElements>
+      <Extensions>
+        <!-- "Iniciar com o Windows" no app empacotado (a chave Run do registro não vale para MSIX). -->
+        <desktop:Extension Category="windows.startupTask" Executable="DeskBuds.exe" EntryPoint="Windows.FullTrustApplication">
+          <desktop:StartupTask TaskId="DeskBudsStartup" Enabled="false" DisplayName="DeskBuds" />
+        </desktop:Extension>
+      </Extensions>
+    </Application>
+  </Applications>
+
+  <Capabilities>
+    <rescap:Capability Name="runFullTrust" />
+    <DeviceCapability Name="bluetooth" />
+  </Capabilities>
+</Package>

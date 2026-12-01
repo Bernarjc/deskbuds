@@ -122,6 +122,8 @@ Também ajuda muito: deixar uma ⭐ no repositório, relatar problemas e mandar 
 **deskbuds.app@gmail.com** — dúvidas, capturas de outros modelos e parcerias.
 Para problemas, prefira abrir uma [issue](../../issues/new/choose).
 
+Privacidade: o app não coleta nem envia dados — veja a [política de privacidade](PRIVACY.md).
+
 ## Créditos
 
 OpenQCY Desktop (GiorgioRafael, MIT) · documentação de protocolo e catálogo do
