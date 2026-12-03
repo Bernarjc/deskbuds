@@ -21,15 +21,31 @@ https://github.com/user-attachments/assets/fc0aad79-d209-4e1f-bcad-7467ee489f42
 
 ## Download
 
+<p>
+  <a href="https://apps.microsoft.com/detail/9P6H5D128G67?referrer=appbadge&mode=direct">
+    <img src="https://get.microsoft.com/images/pt-br%20dark.svg" width="200" alt="Baixar na Microsoft Store"/>
+  </a>
+</p>
+
+**Recomendado: [Microsoft Store](https://apps.microsoft.com/detail/9P6H5D128G67?referrer=appbadge&mode=direct).**
+Gratuito, instala com um clique, sem aviso de "Editor desconhecido" e se atualiza sozinho.
+Também pelo terminal: `winget install --source msstore 9P6H5D128G67`.
+
+Requisitos: Windows 10 (versão 2004 ou mais nova) ou Windows 11, 64 bits (x64 ou ARM64), com Bluetooth.
+
+<details>
+<summary><b>Versão portátil (ZIP, sem instalar)</b></summary>
+
 1. Na aba **[Releases](../../releases/latest)**, baixe `DeskBuds-win-x64.zip`.
 2. Extraia em uma pasta (ex.: `Documentos\DeskBuds`) e abra `DeskBuds.exe`. Não precisa instalar o .NET.
-3. Requisitos: Windows 10 (versão 2004 ou mais nova) ou Windows 11, 64 bits, com Bluetooth.
 
 > [!NOTE]
-> **Aviso "Editor desconhecido" / SmartScreen.** O DeskBuds ainda não tem assinatura digital paga, então o
+> **Aviso "Editor desconhecido" / SmartScreen.** O ZIP não tem assinatura digital paga, então o
 > Windows pode avisar na primeira execução. Clique em **Mais informações › Executar assim mesmo**.
 > Para conferir que o arquivo não foi alterado, compare o SHA256 publicado na release:
 > `Get-FileHash .\DeskBuds-win-x64.zip` no PowerShell.
+
+</details>
 
 O fone aceita um controlador por vez: com o DeskBuds conectado, o app do celular não conecta.
 Para usar o celular, saia do DeskBuds pelo ícone na bandeja.
