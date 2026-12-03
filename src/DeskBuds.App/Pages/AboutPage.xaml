@@ -26,6 +26,18 @@
 
             <Border Style="{StaticResource CardStyle}">
                 <StackPanel Spacing="6">
+                    <TextBlock Style="{StaticResource CardTitleStyle}" Text="Microsoft Store" />
+                    <TextBlock TextWrapping="Wrap" Text="{x:Bind StoreText}" />
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <HyperlinkButton Padding="0" Content="{x:Bind StoreLinkText}" NavigateUri="ms-windows-store://pdp/?ProductId=9P6H5D128G67" />
+                        <HyperlinkButton Content="Avaliar o DeskBuds" NavigateUri="ms-windows-store://review/?ProductId=9P6H5D128G67" />
+                    </StackPanel>
+                    <HyperlinkButton Padding="0" Content="apps.microsoft.com/detail/9P6H5D128G67" NavigateUri="https://apps.microsoft.com/detail/9P6H5D128G67" />
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource CardStyle}">
+                <StackPanel Spacing="6">
                     <TextBlock Style="{StaticResource CardTitleStyle}" Text="☕ Apoie o DeskBuds" />
                     <TextBlock TextWrapping="Wrap" Text="O DeskBuds é gratuito e nenhum recurso depende de doação. Se ele foi útil, você pode apoiar o desenvolvimento, deixar uma estrela no GitHub ou enviar capturas de outros modelos." />
                     <TextBlock Margin="0,4,0,0" FontWeight="SemiBold" Text="Pix (chave aleatória)" />

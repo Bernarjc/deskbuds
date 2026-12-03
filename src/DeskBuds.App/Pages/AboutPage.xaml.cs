@@ -22,6 +22,12 @@ public sealed partial class AboutPage : Page
         CopyPixLabel.Text = "Copiar";
     }
 
+    public string StoreText => Services.AppPackage.IsPackaged
+        ? "Instalado pela Microsoft Store: as atualizações chegam sozinhas. Gostou? Uma avaliação na Store ajuda outras pessoas a encontrar o app."
+        : "Você está usando a versão portátil (ZIP). Instale pela Microsoft Store para receber as atualizações automaticamente e ter o atalho no menu Iniciar.";
+
+    public string StoreLinkText => Services.AppPackage.IsPackaged ? "Abrir na Store" : "Baixar na Microsoft Store";
+
     public string VersionText =>
         $"Versão {Assembly.GetExecutingAssembly().GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion.Split('+')[0] ?? "0.1.0"} · .NET {Environment.Version}";
 }
