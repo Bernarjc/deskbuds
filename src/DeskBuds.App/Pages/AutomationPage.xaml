@@ -3,35 +3,36 @@
     x:Class="DeskBuds.App.Pages.AutomationPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:l="using:DeskBuds.App.Localization"
     Background="Transparent">
 
     <ScrollViewer Style="{StaticResource PageScrollStyle}">
         <StackPanel MaxWidth="980" Padding="32,20,32,40" Spacing="18">
             <StackPanel>
-                <TextBlock Style="{StaticResource PageTitleStyle}" Text="Automação" />
-                <TextBlock Margin="0,4,0,0" Foreground="{StaticResource DeskMutedBrush}" Text="O que só um app de PC pode fazer: avisos, atalhos e reações ao que você está usando." />
+                <TextBlock Style="{StaticResource PageTitleStyle}" Text="{l:T Pt='Automação', En='Automation'}" />
+                <TextBlock Margin="0,4,0,0" Foreground="{StaticResource DeskMutedBrush}" Text="{l:T Pt='O que só um app de PC pode fazer: avisos, atalhos e reações ao que você está usando.', En='What only a PC app can do: alerts, shortcuts and reactions to what you are using.'}" />
             </StackPanel>
 
             <Border Style="{StaticResource CardStyle}">
                 <StackPanel Spacing="10">
-                    <TextBlock Style="{StaticResource CardTitleStyle}" Text="Aviso de bateria baixa" />
-                    <ToggleSwitch Header="Mostrar notificação do Windows quando um fone ficar com pouca bateria" IsOn="{x:Bind ViewModel.LowBatteryAlerts, Mode=TwoWay}" />
-                    <Slider Width="360" HorizontalAlignment="Left" Header="Avisar abaixo de (%)" Minimum="5" Maximum="50" StepFrequency="5" TickFrequency="5" TickPlacement="Outside"
+                    <TextBlock Style="{StaticResource CardTitleStyle}" Text="{l:T Pt='Aviso de bateria baixa', En='Low battery alert'}" />
+                    <ToggleSwitch Header="{l:T Pt='Mostrar notificação do Windows quando um fone ficar com pouca bateria', En='Show a Windows notification when an earbud runs low'}" IsOn="{x:Bind ViewModel.LowBatteryAlerts, Mode=TwoWay}" />
+                    <Slider Width="360" HorizontalAlignment="Left" Header="{l:T Pt='Avisar abaixo de (%)', En='Alert below (%)'}" Minimum="5" Maximum="50" StepFrequency="5" TickFrequency="5" TickPlacement="Outside"
                             IsEnabled="{x:Bind ViewModel.LowBatteryAlerts, Mode=OneWay}"
                             Value="{x:Bind ViewModel.LowBatteryThreshold, Mode=TwoWay}" />
-                    <TextBlock Style="{StaticResource CaptionStyle}" Text="Um aviso por ciclo de descarga; não repete enquanto a leitura oscila perto do limite." />
+                    <TextBlock Style="{StaticResource CaptionStyle}" Text="{l:T Pt='Um aviso por ciclo de descarga; não repete enquanto a leitura oscila perto do limite.', En='One alert per discharge cycle; it does not repeat while the reading hovers near the threshold.'}" />
                 </StackPanel>
             </Border>
 
             <Border Style="{StaticResource CardStyle}">
                 <StackPanel Spacing="10">
-                    <TextBlock Style="{StaticResource CardTitleStyle}" Text="Modo jogo automático" />
-                    <ToggleSwitch Header="Ligar o modo jogo enquanto um destes programas estiver em primeiro plano" IsOn="{x:Bind ViewModel.AutoGameModeEnabled, Mode=TwoWay}" />
-                    <TextBlock Style="{StaticResource CaptionStyle}" Text="Ao sair do programa o modo volta ao que era antes. Se você mudar o modo manualmente no meio do jogo, o app respeita a sua escolha." />
+                    <TextBlock Style="{StaticResource CardTitleStyle}" Text="{l:T Pt='Modo jogo automático', En='Automatic game mode'}" />
+                    <ToggleSwitch Header="{l:T Pt='Ligar o modo jogo enquanto um destes programas estiver em primeiro plano', En='Turn on game mode while one of these programs is in the foreground'}" IsOn="{x:Bind ViewModel.AutoGameModeEnabled, Mode=TwoWay}" />
+                    <TextBlock Style="{StaticResource CaptionStyle}" Text="{l:T Pt='Ao sair do programa o modo volta ao que era antes. Se você mudar o modo manualmente no meio do jogo, o app respeita a sua escolha.', En='When you leave the program, the mode goes back to what it was. If you change it manually mid-game, the app respects your choice.'}" />
                     <StackPanel Orientation="Horizontal" Spacing="8">
-                        <TextBox Width="240" PlaceholderText="Ex.: cs2, valorant, obs64" Text="{x:Bind ViewModel.NewGameProcess, Mode=TwoWay}" />
-                        <Button Content="Adicionar" Command="{x:Bind ViewModel.AddGameProcessCommand}" />
-                        <DropDownButton Content="Programas abertos">
+                        <TextBox Width="240" PlaceholderText="{l:T Pt='Ex.: cs2, valorant, obs64', En='E.g. cs2, valorant, obs64'}" Text="{x:Bind ViewModel.NewGameProcess, Mode=TwoWay}" />
+                        <Button Content="{l:T Pt='Adicionar', En='Add'}" Command="{x:Bind ViewModel.AddGameProcessCommand}" />
+                        <DropDownButton Content="{l:T Pt='Programas abertos', En='Open programs'}">
                             <DropDownButton.Flyout>
                                 <Flyout Opening="RunningApps_Opening">
                                     <ListView MaxHeight="320" MinWidth="240" ItemsSource="{x:Bind ViewModel.RunningApps}" IsItemClickEnabled="True" SelectionMode="None" ItemClick="RunningApp_ItemClick" />
@@ -47,7 +48,7 @@
                         </ItemsControl.ItemsPanel>
                         <ItemsControl.ItemTemplate>
                             <DataTemplate x:DataType="x:String">
-                                <Button Tag="{x:Bind}" Click="RemoveProcess_Click" CornerRadius="14" ToolTipService.ToolTip="Remover">
+                                <Button Tag="{x:Bind}" Click="RemoveProcess_Click" CornerRadius="14" ToolTipService.ToolTip="{l:T Pt='Remover', En='Remove'}">
                                     <StackPanel Orientation="Horizontal" Spacing="6">
                                         <TextBlock Text="{x:Bind}" />
                                         <FontIcon Glyph="&#xE711;" FontSize="10" />
@@ -57,22 +58,22 @@
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
                     <TextBlock Style="{StaticResource CaptionStyle}">
-                        <Run Text="Último programa em primeiro plano detectado: " /><Run Text="{x:Bind ViewModel.ForegroundText, Mode=OneWay}" />
+                        <Run Text="{l:T Pt='Último programa em primeiro plano detectado: ', En='Last foreground program detected: '}" /><Run Text="{x:Bind ViewModel.ForegroundText, Mode=OneWay}" />
                     </TextBlock>
                 </StackPanel>
             </Border>
 
             <Border Style="{StaticResource CardStyle}">
                 <StackPanel Spacing="8">
-                    <TextBlock Style="{StaticResource CardTitleStyle}" Text="Atalhos globais de teclado" />
+                    <TextBlock Style="{StaticResource CardTitleStyle}" Text="{l:T Pt='Atalhos globais de teclado', En='Global keyboard shortcuts'}" />
                     <ToggleSwitch IsOn="{x:Bind ViewModel.HotkeyGameModeEnabled, Mode=TwoWay}">
                         <ToggleSwitch.Header>
-                            <TextBlock><Run Text="Alternar modo jogo · " /><Run FontWeight="SemiBold" Text="{x:Bind ViewModel.GameModeHotkeyLabel}" /></TextBlock>
+                            <TextBlock><Run Text="{l:T Pt='Alternar modo jogo · ', En='Toggle game mode · '}" /><Run FontWeight="SemiBold" Text="{x:Bind ViewModel.GameModeHotkeyLabel}" /></TextBlock>
                         </ToggleSwitch.Header>
                     </ToggleSwitch>
                     <ToggleSwitch IsOn="{x:Bind ViewModel.HotkeyPresetEnabled, Mode=TwoWay}">
                         <ToggleSwitch.Header>
-                            <TextBlock><Run Text="Próximo preset de equalizador · " /><Run FontWeight="SemiBold" Text="{x:Bind ViewModel.PresetHotkeyLabel}" /></TextBlock>
+                            <TextBlock><Run Text="{l:T Pt='Próximo preset de equalizador · ', En='Next equalizer preset · '}" /><Run FontWeight="SemiBold" Text="{x:Bind ViewModel.PresetHotkeyLabel}" /></TextBlock>
                         </ToggleSwitch.Header>
                     </ToggleSwitch>
                     <TextBlock Style="{StaticResource CaptionStyle}" Text="{x:Bind ViewModel.HotkeyStatus, Mode=OneWay}" />

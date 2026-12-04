@@ -36,13 +36,13 @@ public static class JlRcsp
 
     public static string OpcodeName(byte opcode) => opcode switch
     {
-        OpTargetInfo => "info do alvo",
-        OpGetSysInfo => "ler sistema",
-        OpSetSysInfo => "gravar sistema",
-        OpSysInfoNotify => "aviso de sistema",
-        OpSetSettings => "gravar ajustes",
-        OpGetSettings => "ler ajustes",
-        OpQcyPassthrough => "túnel QCY",
+        OpTargetInfo => Loc.T("info do alvo", "target info"),
+        OpGetSysInfo => Loc.T("ler sistema", "read system"),
+        OpSetSysInfo => Loc.T("gravar sistema", "write system"),
+        OpSysInfoNotify => Loc.T("aviso de sistema", "system notice"),
+        OpSetSettings => Loc.T("gravar ajustes", "write settings"),
+        OpGetSettings => Loc.T("ler ajustes", "read settings"),
+        OpQcyPassthrough => Loc.T("túnel QCY", "QCY tunnel"),
         _ => $"0x{opcode:X2}",
     };
 

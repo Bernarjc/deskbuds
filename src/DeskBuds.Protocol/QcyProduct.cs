@@ -66,13 +66,13 @@ public static class QcyProductCatalog
             [31, 62, 125, 250, 500, 1000, 2000, 4000, 8000, 16000],
             -6,
             6,
-            ["Padrão", "Pop", "Graves fortes", "Rock", "Suave", "Clássico"]),
+            [Loc.T("Padrão", "Default"), "Pop", Loc.T("Graves fortes", "Bass boost"), "Rock", Loc.T("Suave", "Soft"), Loc.T("Clássico", "Classical")]),
         65000,
         ["QCY Buds", "QCY-Buds", "QCYBuds"]);
 
     /// <summary>Qualquer outro fone QCY: tudo depende do que o próprio fone confirmar.</summary>
     public static QcyProduct Generic { get; } = new(
-        "Fone QCY",
+        Loc.T("Fone QCY", "QCY earbuds"),
         new HashSet<ushort>(),
         QcyFeature.Equalizer | QcyFeature.KeyFunctions | QcyFeature.GameMode | QcyFeature.SleepMode |
         QcyFeature.AutoPowerOff | QcyFeature.SoundBalance | QcyFeature.DeviceName | QcyFeature.ToneVolume,
@@ -80,7 +80,7 @@ public static class QcyProductCatalog
             [31, 62, 125, 250, 500, 1000, 2000, 4000, 8000, 16000],
             -6,
             6,
-            ["Padrão"]),
+            [Loc.T("Padrão", "Default")]),
         ushort.MaxValue,
         ["QCY"]);
 

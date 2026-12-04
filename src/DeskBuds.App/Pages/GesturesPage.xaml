@@ -3,6 +3,7 @@
     x:Class="DeskBuds.App.Pages.GesturesPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:l="using:DeskBuds.App.Localization"
     xmlns:vm="using:DeskBuds.App.ViewModels"
     Background="Transparent">
 
@@ -31,21 +32,21 @@
     <ScrollViewer Style="{StaticResource PageScrollStyle}">
         <StackPanel MaxWidth="980" Padding="32,20,32,40" Spacing="18">
             <StackPanel>
-                <TextBlock Style="{StaticResource PageTitleStyle}" Text="Gestos de toque" />
+                <TextBlock Style="{StaticResource PageTitleStyle}" Text="{l:T Pt='Gestos de toque', En='Touch gestures'}" />
                 <TextBlock Margin="0,4,0,0" Foreground="{StaticResource DeskMutedBrush}" Text="{x:Bind ViewModel.GestureCaption, Mode=OneWay}" />
             </StackPanel>
 
             <Border Style="{StaticResource CardStyle}" IsHitTestVisible="{x:Bind ViewModel.GesturesAvailable, Mode=OneWay}" Opacity="{x:Bind GestureOpacity, Mode=OneWay}">
                 <StackPanel Spacing="8">
-                    <TextBlock Style="{StaticResource CardTitleStyle}" Text="Durante música" />
-                    <TextBlock Style="{StaticResource CaptionStyle}" Text="As alterações são gravadas meio segundo depois da última escolha e conferidas lendo o mapa de volta." />
+                    <TextBlock Style="{StaticResource CardTitleStyle}" Text="{l:T Pt='Durante música', En='During music'}" />
+                    <TextBlock Style="{StaticResource CaptionStyle}" Text="{l:T Pt='As alterações são gravadas meio segundo depois da última escolha e conferidas lendo o mapa de volta.', En='Changes are written half a second after your last choice and verified by reading the map back.'}" />
                     <ItemsControl ItemsSource="{x:Bind ViewModel.MusicGestures}" ItemTemplate="{StaticResource GestureRowTemplate}" />
                 </StackPanel>
             </Border>
 
             <Border Style="{StaticResource CardStyle}" Visibility="{x:Bind ViewModel.HasCallGestures, Mode=OneWay}" IsHitTestVisible="{x:Bind ViewModel.GesturesAvailable, Mode=OneWay}">
                 <StackPanel Spacing="8">
-                    <TextBlock Style="{StaticResource CardTitleStyle}" Text="Durante chamadas" />
+                    <TextBlock Style="{StaticResource CardTitleStyle}" Text="{l:T Pt='Durante chamadas', En='During calls'}" />
                     <ItemsControl ItemsSource="{x:Bind ViewModel.CallGestures}" ItemTemplate="{StaticResource GestureRowTemplate}" />
                 </StackPanel>
             </Border>

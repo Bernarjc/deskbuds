@@ -39,14 +39,14 @@ public sealed partial class SoundPage : Page, INotifyPropertyChanged
 
     private async void SaveCurve_Click(object sender, RoutedEventArgs e)
     {
-        var input = new TextBox { PlaceholderText = "Ex.: Podcast no trabalho", MaxLength = 40 };
+        var input = new TextBox { PlaceholderText = Loc.T("Ex.: Podcast no trabalho", "E.g. Podcast at work"), MaxLength = 40 };
         var dialog = new ContentDialog
         {
             XamlRoot = XamlRoot,
-            Title = "Salvar curva atual",
+            Title = Loc.T("Salvar curva atual", "Save current curve"),
             Content = input,
-            PrimaryButtonText = "Salvar",
-            CloseButtonText = "Cancelar",
+            PrimaryButtonText = Loc.T("Salvar", "Save"),
+            CloseButtonText = Loc.T("Cancelar", "Cancel"),
             DefaultButton = ContentDialogButton.Primary,
         };
 

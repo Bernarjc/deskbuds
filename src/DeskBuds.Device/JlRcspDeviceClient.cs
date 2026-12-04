@@ -65,7 +65,7 @@ public sealed class JlRcspDeviceClient : IQcyDeviceClient
         try
         {
             beforeRefresh?.Invoke(client);
-            client.Trace(TraceDirection.Info, client._layout.Service, [], $"serviço {client._layout.Name}");
+            client.Trace(TraceDirection.Info, client._layout.Service, [], Loc.T($"serviço {client._layout.Name}", $"service {client._layout.Name}"));
             await connection.SubscribeAsync(client._layout.Notification, cancellationToken);
             await client.RefreshAsync(cancellationToken);
             return client;
@@ -98,21 +98,21 @@ public sealed class JlRcspDeviceClient : IQcyDeviceClient
             cancellationToken);
         return applied
             ? WriteOutcome.Confirmed
-            : throw new DeviceRejectedException($"O fone continua com o modo jogo {(State.GameMode == true ? "ligado" : "desligado")}.");
+            : throw new DeviceRejectedException((State.GameMode == true ? Loc.T("O fone continua com o modo jogo ligado.", "The earbuds still have game mode on.") : Loc.T("O fone continua com o modo jogo desligado.", "The earbuds still have game mode off.")));
     }
 
     public async Task<WriteOutcome> SetEqualizerPresetAsync(byte presetIndex, CancellationToken cancellationToken = default)
     {
         var mode = (byte)(presetIndex + 1);
         var response = await SendAsync(JlRcsp.OpSetSysInfo, QcyBudsRcsp.SetEqualizerModePayload(mode), cancellationToken);
-        EnsureOk(response, "preset de EQ");
+        EnsureOk(response, Loc.T("preset de EQ", "EQ preset"));
         var applied = await WaitUntilAsync(
             () => ReadEqualizerAsync(cancellationToken),
             () => State.EqualizerPreset == presetIndex,
             cancellationToken);
         return applied
             ? WriteOutcome.Confirmed
-            : throw new DeviceRejectedException($"O fone informou o preset {State.EqualizerPreset}, mas o app pediu {presetIndex}.");
+            : throw new DeviceRejectedException(Loc.T($"O fone informou o preset {State.EqualizerPreset}, mas o app pediu {presetIndex}.", $"The earbuds reported preset {State.EqualizerPreset}, but the app asked for {presetIndex}."));
     }
 
     public async Task<WriteOutcome> SetKeyFunctionsAsync(IReadOnlyDictionary<byte, byte> changes, CancellationToken cancellationToken = default)
@@ -120,7 +120,7 @@ public sealed class JlRcspDeviceClient : IQcyDeviceClient
         var current = State.KeyFunctions;
         foreach (var key in changes.Keys.Where(key => !current.ContainsKey(key)))
         {
-            throw new ArgumentException($"O fone não informou a tecla 0x{key:X2}.");
+            throw new ArgumentException(Loc.T($"O fone não informou a tecla 0x{key:X2}.", $"The earbuds did not report key 0x{key:X2}."));
         }
 
         foreach (var (keyId, function) in changes)
@@ -137,7 +137,7 @@ public sealed class JlRcspDeviceClient : IQcyDeviceClient
         {
             if (!State.KeyFunctions.TryGetValue(keyId, out var read) || read != function)
             {
-                throw new DeviceRejectedException($"A tecla 0x{keyId:X2} ficou com outra função após a gravação.");
+                throw new DeviceRejectedException(Loc.T($"A tecla 0x{keyId:X2} ficou com outra função após a gravação.", $"Key 0x{keyId:X2} has a different function after writing."));
             }
         }
 
@@ -158,16 +158,16 @@ public sealed class JlRcspDeviceClient : IQcyDeviceClient
         var ok = minutes is null
             ? read is ushort r && QcyProductCatalog.IsAutoPowerOffNever(State.Product, r)
             : read == value;
-        return ok ? WriteOutcome.Confirmed : throw new DeviceRejectedException($"O fone continua com {read?.ToString() ?? "?"} min.");
+        return ok ? WriteOutcome.Confirmed : throw new DeviceRejectedException(Loc.T($"O fone continua com {read?.ToString() ?? "?"} min.", $"The earbuds still have {read?.ToString() ?? "?"} min."));
     }
 
-    public Task<WriteOutcome> SetSleepModeAsync(bool enabled, CancellationToken cancellationToken = default) => NotCaptured("modo sono");
-    public Task<WriteOutcome> SetSoundBalanceAsync(int value, CancellationToken cancellationToken = default) => NotCaptured("balanço");
-    public Task<WriteOutcome> SetToneVolumeAsync(double percentage, CancellationToken cancellationToken = default) => NotCaptured("volume dos avisos");
-    public Task<WriteOutcome> SetDeviceNameAsync(string name, CancellationToken cancellationToken = default) => NotCaptured("renomear");
-    public Task<WriteOutcome> SetCustomEqualizerAsync(IReadOnlyList<double> gains, CancellationToken cancellationToken = default) => NotCaptured("EQ personalizado");
-    public Task ResetDefaultsAsync(CancellationToken cancellationToken = default) => NotCaptured("restaurar padrões");
-    public Task ClearPairingAsync(CancellationToken cancellationToken = default) => NotCaptured("apagar pareamentos");
+    public Task<WriteOutcome> SetSleepModeAsync(bool enabled, CancellationToken cancellationToken = default) => NotCaptured(Loc.T("modo sono", "sleep mode"));
+    public Task<WriteOutcome> SetSoundBalanceAsync(int value, CancellationToken cancellationToken = default) => NotCaptured(Loc.T("balanço", "balance"));
+    public Task<WriteOutcome> SetToneVolumeAsync(double percentage, CancellationToken cancellationToken = default) => NotCaptured(Loc.T("volume dos avisos", "prompt volume"));
+    public Task<WriteOutcome> SetDeviceNameAsync(string name, CancellationToken cancellationToken = default) => NotCaptured(Loc.T("renomear", "rename"));
+    public Task<WriteOutcome> SetCustomEqualizerAsync(IReadOnlyList<double> gains, CancellationToken cancellationToken = default) => NotCaptured(Loc.T("EQ personalizado", "custom EQ"));
+    public Task ResetDefaultsAsync(CancellationToken cancellationToken = default) => NotCaptured(Loc.T("restaurar padrões", "restore defaults"));
+    public Task ClearPairingAsync(CancellationToken cancellationToken = default) => NotCaptured(Loc.T("apagar pareamentos", "clear pairings"));
 
     public async Task<byte[]?> QueryAsync(byte opcode, CancellationToken cancellationToken = default)
     {
@@ -178,7 +178,7 @@ public sealed class JlRcspDeviceClient : IQcyDeviceClient
             throwOnTimeout: false);
         if (response is null || response.Payload.Length < 2 || response.Payload[0] != opcode)
         {
-            Trace(TraceDirection.Info, _layout.Command, [], $"consulta {QcyOpcodes.Name(opcode)}: sem dados");
+            Trace(TraceDirection.Info, _layout.Command, [], Loc.T($"consulta {QcyOpcodes.Name(opcode)}: sem dados", $"query {QcyOpcodes.Name(opcode)}: no data"));
             return null;
         }
 
@@ -191,10 +191,10 @@ public sealed class JlRcspDeviceClient : IQcyDeviceClient
 
     public async Task<byte[]?> SendRawFrameAsync(byte[] frame, byte? expectOpcode, CancellationToken cancellationToken = default)
     {
-        var parsed = JlRcsp.Parse(frame) ?? throw new ArgumentException("O quadro não segue o formato FE DC BA … EF.", nameof(frame));
+        var parsed = JlRcsp.Parse(frame) ?? throw new ArgumentException(Loc.T("O quadro não segue o formato FE DC BA … EF.", "The frame does not follow the FE DC BA … EF format."), nameof(frame));
         if (parsed.IsResponse)
         {
-            throw new ArgumentException("Envie um comando (flags C0 ou 80), não uma resposta.", nameof(frame));
+            throw new ArgumentException(Loc.T("Envie um comando (flags C0 ou 80), não uma resposta.", "Send a command (flags C0 or 80), not a response."), nameof(frame));
         }
 
         // Regrava a sequência para não colidir com a sessão atual.
@@ -211,7 +211,7 @@ public sealed class JlRcspDeviceClient : IQcyDeviceClient
 
         _connection.ValueChanged -= Connection_ValueChanged;
         _connection.Disconnected -= Connection_Disconnected;
-        FailPending(new OperationCanceledException("Conexão encerrada."));
+        FailPending(new OperationCanceledException(Loc.T("Conexão encerrada.", "Connection closed.")));
         await _connection.DisposeAsync();
     }
 
@@ -238,15 +238,15 @@ public sealed class JlRcspDeviceClient : IQcyDeviceClient
     }
 
     private static Task<WriteOutcome> NotCaptured(string feature) =>
-        throw new NotSupportedException($"{feature}: comando ainda não observado no app oficial deste fone.");
+        throw new NotSupportedException(Loc.T($"{feature}: comando ainda não observado no app oficial deste fone.", $"{feature}: command not yet observed in this model's official app."));
 
     private async Task SetSettingAsync(byte[] payload, CancellationToken cancellationToken)
     {
         var response = await SendAsync(JlRcsp.OpSetSettings, payload, cancellationToken);
-        EnsureOk(response, "ajuste");
+        EnsureOk(response, Loc.T("ajuste", "setting"));
         if (response!.Payload is [var result, ..] && result != 0)
         {
-            throw new DeviceRejectedException($"O fone recusou o ajuste (código {result:X2}).");
+            throw new DeviceRejectedException(Loc.T($"O fone recusou o ajuste (código {result:X2}).", $"The earbuds rejected the setting (code {result:X2})."));
         }
     }
 
@@ -272,12 +272,12 @@ public sealed class JlRcspDeviceClient : IQcyDeviceClient
     {
         if (response is null)
         {
-            throw new DeviceNotConfirmedException($"O fone não respondeu ao {what}.");
+            throw new DeviceNotConfirmedException(Loc.T($"O fone não respondeu ao {what}.", $"The earbuds did not respond to the {what}."));
         }
 
         if (response.Status != 0)
         {
-            throw new DeviceRejectedException($"O fone recusou o {what} (status {response.Status:X2}).");
+            throw new DeviceRejectedException(Loc.T($"O fone recusou o {what} (status {response.Status:X2}).", $"The earbuds rejected the {what} (status {response.Status:X2})."));
         }
     }
 
@@ -320,7 +320,7 @@ public sealed class JlRcspDeviceClient : IQcyDeviceClient
             }
             catch (TimeoutException)
             {
-                throw new DeviceNotConfirmedException($"O fone não respondeu a {JlRcsp.OpcodeName(opcode)}.");
+                throw new DeviceNotConfirmedException(Loc.T($"O fone não respondeu a {JlRcsp.OpcodeName(opcode)}.", $"The earbuds did not respond to {JlRcsp.OpcodeName(opcode)}."));
             }
         }
         finally
@@ -380,7 +380,7 @@ public sealed class JlRcspDeviceClient : IQcyDeviceClient
     {
         _assembler.Reset();
         UpdateState(state => state with { IsConnected = false });
-        FailPending(new InvalidOperationException("O fone desconectou durante o comando."));
+        FailPending(new InvalidOperationException(Loc.T("O fone desconectou durante o comando.", "The earbuds disconnected during the command.")));
     }
 
     private void FailPending(Exception exception)

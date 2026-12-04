@@ -47,7 +47,7 @@ internal sealed class WindowsBluetoothDeviceConnection : IBluetoothDeviceConnect
         _device.ConnectionStatusChanged += Device_ConnectionStatusChanged;
     }
 
-    public string Name => string.IsNullOrWhiteSpace(_device.Name) ? "Fone QCY" : _device.Name;
+    public string Name => string.IsNullOrWhiteSpace(_device.Name) ? Loc.T("Fone QCY", "QCY earbuds") : _device.Name;
     public ulong BluetoothAddress => _device.BluetoothAddress;
     public Guid ServiceUuid => _service.Uuid;
     public bool IsConnected => Volatile.Read(ref _disposed) == 0 && _device.ConnectionStatus == BluetoothConnectionStatus.Connected;
@@ -72,7 +72,7 @@ internal sealed class WindowsBluetoothDeviceConnection : IBluetoothDeviceConnect
 
             if (result.Status != GattCommunicationStatus.Success)
             {
-                throw new InvalidOperationException($"Não foi possível listar as características QCY ({result.Status}).");
+                throw new InvalidOperationException(Loc.T($"Não foi possível listar as características QCY ({result.Status}).", $"Could not list the QCY characteristics ({result.Status})."));
             }
 
             var characteristics = new Dictionary<Guid, GattCharacteristic>();
@@ -97,7 +97,7 @@ internal sealed class WindowsBluetoothDeviceConnection : IBluetoothDeviceConnect
         var result = await characteristic.ReadValueAsync(BluetoothCacheMode.Uncached).AsTask(cancellationToken);
         if (result.Status != GattCommunicationStatus.Success)
         {
-            throw new InvalidOperationException($"Leitura GATT {Describe(characteristicUuid)} falhou: {result.Status}.");
+            throw new InvalidOperationException(Loc.T($"Leitura GATT {Describe(characteristicUuid)} falhou: {result.Status}.", $"GATT read {Describe(characteristicUuid)} failed: {result.Status}."));
         }
 
         return WindowsBluetoothTransport.ReadBuffer(result.Value);
@@ -120,7 +120,7 @@ internal sealed class WindowsBluetoothDeviceConnection : IBluetoothDeviceConnect
         if (option == GattWriteOption.WriteWithoutResponse && value.Length > MaxWriteWithoutResponse)
         {
             throw new InvalidOperationException(
-                $"O valor ({value.Length} bytes) excede o MTU atual ({MaxWriteWithoutResponse} bytes) e {Describe(characteristicUuid)} não aceita escrita longa.");
+                Loc.T($"O valor ({value.Length} bytes) excede o MTU atual ({MaxWriteWithoutResponse} bytes) e {Describe(characteristicUuid)} não aceita escrita longa.", $"The value ({value.Length} bytes) exceeds the current MTU ({MaxWriteWithoutResponse} bytes) and {Describe(characteristicUuid)} does not accept long writes."));
         }
 
         using var writer = new DataWriter();
@@ -128,8 +128,8 @@ internal sealed class WindowsBluetoothDeviceConnection : IBluetoothDeviceConnect
         var result = await characteristic.WriteValueWithResultAsync(writer.DetachBuffer(), option).AsTask(cancellationToken);
         if (result.Status != GattCommunicationStatus.Success)
         {
-            var detail = result.ProtocolError is byte error ? $" (erro ATT 0x{error:X2})" : string.Empty;
-            throw new InvalidOperationException($"Escrita GATT {Describe(characteristicUuid)} falhou: {result.Status}{detail}.");
+            var detail = result.ProtocolError is byte error ? Loc.T($" (erro ATT 0x{error:X2})", $" (ATT error 0x{error:X2})") : string.Empty;
+            throw new InvalidOperationException(Loc.T($"Escrita GATT {Describe(characteristicUuid)} falhou: {result.Status}{detail}.", $"GATT write {Describe(characteristicUuid)} failed: {result.Status}{detail}."));
         }
     }
 
@@ -158,7 +158,7 @@ internal sealed class WindowsBluetoothDeviceConnection : IBluetoothDeviceConnect
                 _subscriptions.Remove(characteristicUuid);
             }
 
-            throw new InvalidOperationException($"Inscrição em {Describe(characteristicUuid)} falhou: {status}.");
+            throw new InvalidOperationException(Loc.T($"Inscrição em {Describe(characteristicUuid)} falhou: {status}.", $"Subscription to {Describe(characteristicUuid)} failed: {status}."));
         }
     }
 
@@ -204,7 +204,7 @@ internal sealed class WindowsBluetoothDeviceConnection : IBluetoothDeviceConnect
         ObjectDisposedException.ThrowIf(Volatile.Read(ref _disposed) != 0, this);
         return _characteristics.TryGetValue(uuid, out var characteristic)
             ? characteristic
-            : throw new NotSupportedException($"O fone não expõe a característica {Describe(uuid)}.");
+            : throw new NotSupportedException(Loc.T($"O fone não expõe a característica {Describe(uuid)}.", $"The earbuds do not expose characteristic {Describe(uuid)}."));
     }
 
     private void Characteristic_ValueChanged(GattCharacteristic sender, WinGattValueChangedEventArgs args)

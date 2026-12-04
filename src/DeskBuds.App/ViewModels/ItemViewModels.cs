@@ -46,10 +46,10 @@ public sealed partial class GestureRowViewModel : ObservableObject
     {
         KeyId = keyId;
         var gesture = QcyGesture.FromKeyId(keyId);
-        Title = gesture is null ? $"Tecla 0x{keyId:X2}" : Labels.Gesture(gesture);
+        Title = gesture is null ? Loc.T($"Tecla 0x{keyId:X2}", $"Key 0x{keyId:X2}") : Labels.Gesture(gesture);
         Side = gesture is null ? "—" : Labels.Side(gesture.Side);
         DuringCall = gesture?.DuringCall ?? false;
-        Icon = gesture?.Side == QcySide.Right ? "D" : "E";
+        Icon = gesture?.Side == QcySide.Right ? Loc.T("D", "R") : Loc.T("E", "L");
         DeviceAction = action;
         ActionIndex = IndexOf(action);
     }
@@ -108,7 +108,7 @@ public sealed record CandidateItem(QcyDeviceCandidate Candidate)
 
             if (battery.HasAnyReading)
             {
-                parts.Add($"E {battery.Left?.ToString() ?? "—"}% · D {battery.Right?.ToString() ?? "—"}%");
+                parts.Add(Loc.T("E ", "L ") + $"{battery.Left?.ToString() ?? "—"}% · " + Loc.T("D ", "R ") + $"{battery.Right?.ToString() ?? "—"}%");
             }
 
             return string.Join(" · ", parts);
@@ -123,7 +123,7 @@ public sealed record TraceLine(ProtocolTraceEntry Entry)
     {
         TraceDirection.Tx => "TX",
         TraceDirection.Rx => "RX",
-        TraceDirection.Error => "ERRO",
+        TraceDirection.Error => Loc.T("ERRO", "ERR"),
         _ => "INFO",
     };
     public string Channel => Entry.Channel;

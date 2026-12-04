@@ -20,7 +20,7 @@ public static class QcyPacket
         {
             throw new ArgumentOutOfRangeException(
                 nameof(parameters),
-                $"Um quadro QCY comporta no máximo {MaxBodyLength - 2} bytes de parâmetros.");
+                Loc.T($"Um quadro QCY comporta no máximo {MaxBodyLength - 2} bytes de parâmetros.", $"A QCY frame holds at most {MaxBodyLength - 2} parameter bytes."));
         }
 
         var packet = new byte[parameters.Length + 4];
@@ -38,7 +38,7 @@ public static class QcyPacket
         var bodyLength = commands.Sum(command => command.Parameters.Length + 2);
         if (bodyLength > MaxBodyLength)
         {
-            throw new ArgumentOutOfRangeException(nameof(commands), "O quadro QCY ficaria grande demais.");
+            throw new ArgumentOutOfRangeException(nameof(commands), Loc.T("O quadro QCY ficaria grande demais.", "The QCY frame would be too large."));
         }
 
         var packet = new byte[bodyLength + 2];

@@ -3,6 +3,7 @@
     x:Class="DeskBuds.App.Pages.OverviewPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:l="using:DeskBuds.App.Localization"
     xmlns:vm="using:DeskBuds.App.ViewModels"
     Background="Transparent">
 
@@ -10,12 +11,12 @@
         <StackPanel MaxWidth="980" Padding="32,20,32,40" Spacing="18">
             <Grid>
                 <StackPanel>
-                    <TextBlock Style="{StaticResource PageTitleStyle}" Text="Seu QCY Buds, no PC." />
-                    <TextBlock Margin="0,4,0,0" Foreground="{StaticResource DeskMutedBrush}" Text="Controle local por Bluetooth: sem conta, sem nuvem, sem anúncios." />
+                    <TextBlock Style="{StaticResource PageTitleStyle}" Text="{l:T Pt='Seu QCY Buds, no PC.', En='Your QCY Buds, on your PC.'}" />
+                    <TextBlock Margin="0,4,0,0" Foreground="{StaticResource DeskMutedBrush}" Text="{l:T Pt='Controle local por Bluetooth: sem conta, sem nuvem, sem anúncios.', En='Local control over Bluetooth: no account, no cloud, no ads.'}" />
                 </StackPanel>
                 <StackPanel HorizontalAlignment="Right" VerticalAlignment="Center" Orientation="Horizontal" Spacing="8">
                     <ProgressRing Width="22" Height="22" IsActive="{x:Bind ViewModel.IsBusy, Mode=OneWay}" />
-                    <Button Style="{StaticResource RoundIconButtonStyle}" Command="{x:Bind ViewModel.RefreshCommand}" ToolTipService.ToolTip="Reler o estado do fone">
+                    <Button Style="{StaticResource RoundIconButtonStyle}" Command="{x:Bind ViewModel.RefreshCommand}" ToolTipService.ToolTip="{l:T Pt='Reler o estado do fone', En='Re-read the earbuds state'}">
                         <FontIcon Glyph="&#xE72C;" FontSize="15" />
                     </Button>
                 </StackPanel>
@@ -40,7 +41,7 @@
                                 </StackPanel>
                                 <TextBlock Style="{StaticResource CaptionStyle}">
                                     <Run Text="{x:Bind ViewModel.ProductName, Mode=OneWay}" />
-                                    <Run Text=" · firmware " />
+                                    <Run Text="{l:T Pt=' · firmware ', En=' · firmware '}" />
                                     <Run Text="{x:Bind ViewModel.FirmwareText, Mode=OneWay}" />
                                 </TextBlock>
                             </StackPanel>
@@ -50,11 +51,11 @@
                             <Button Style="{StaticResource AccentButtonStyle}" Command="{x:Bind ViewModel.ConnectCommand}" Visibility="{x:Bind ViewModel.IsDisconnected, Mode=OneWay}">
                                 <StackPanel Orientation="Horizontal" Spacing="8">
                                     <FontIcon Glyph="&#xE702;" FontSize="14" />
-                                    <TextBlock Text="Conectar" />
+                                    <TextBlock Text="{l:T Pt='Conectar', En='Connect'}" />
                                 </StackPanel>
                             </Button>
-                            <Button Command="{x:Bind ViewModel.DisconnectCommand}" Visibility="{x:Bind ViewModel.IsConnected, Mode=OneWay}" Content="Desconectar" />
-                            <Button Command="{x:Bind ViewModel.ScanDevicesCommand}" Content="Outro fone…" />
+                            <Button Command="{x:Bind ViewModel.DisconnectCommand}" Visibility="{x:Bind ViewModel.IsConnected, Mode=OneWay}" Content="{l:T Pt='Desconectar', En='Disconnect'}" />
+                            <Button Command="{x:Bind ViewModel.ScanDevicesCommand}" Content="{l:T Pt='Outro fone…', En='Other earbuds…'}" />
                         </StackPanel>
                         <TextBlock Style="{StaticResource CaptionStyle}" Text="{x:Bind ViewModel.StatusMessage, Mode=OneWay}" />
                     </StackPanel>
@@ -68,21 +69,21 @@
                             </Grid.ColumnDefinitions>
                             <Border Style="{StaticResource TileStyle}">
                                 <StackPanel Spacing="6">
-                                    <TextBlock Style="{StaticResource CaptionStyle}" Text="Esquerdo" />
+                                    <TextBlock Style="{StaticResource CaptionStyle}" Text="{l:T Pt='Esquerdo', En='Left'}" />
                                     <TextBlock FontSize="24" FontWeight="SemiBold" Text="{x:Bind ViewModel.LeftBatteryText, Mode=OneWay}" />
                                     <ProgressBar Height="4" Value="{x:Bind ViewModel.LeftBattery, Mode=OneWay}" />
                                 </StackPanel>
                             </Border>
                             <Border Grid.Column="1" Style="{StaticResource TileStyle}">
                                 <StackPanel Spacing="6">
-                                    <TextBlock Style="{StaticResource CaptionStyle}" Text="Direito" />
+                                    <TextBlock Style="{StaticResource CaptionStyle}" Text="{l:T Pt='Direito', En='Right'}" />
                                     <TextBlock FontSize="24" FontWeight="SemiBold" Text="{x:Bind ViewModel.RightBatteryText, Mode=OneWay}" />
                                     <ProgressBar Height="4" Value="{x:Bind ViewModel.RightBattery, Mode=OneWay}" />
                                 </StackPanel>
                             </Border>
                             <Border Grid.Column="2" Style="{StaticResource TileStyle}">
                                 <StackPanel Spacing="6">
-                                    <TextBlock Style="{StaticResource CaptionStyle}" Text="Estojo" />
+                                    <TextBlock Style="{StaticResource CaptionStyle}" Text="{l:T Pt='Estojo', En='Case'}" />
                                     <TextBlock FontSize="24" FontWeight="SemiBold" Text="{x:Bind ViewModel.CaseBatteryText, Mode=OneWay}" />
                                     <ProgressBar Height="4" Value="{x:Bind ViewModel.CaseBattery, Mode=OneWay}" />
                                 </StackPanel>
@@ -95,7 +96,7 @@
 
             <Border Style="{StaticResource CardStyle}" Visibility="{x:Bind ViewModel.IsConnected, Mode=OneWay}">
                 <StackPanel Spacing="14">
-                    <TextBlock Style="{StaticResource CardTitleStyle}" Text="Ajustes rápidos" />
+                    <TextBlock Style="{StaticResource CardTitleStyle}" Text="{l:T Pt='Ajustes rápidos', En='Quick settings'}" />
                     <Grid ColumnSpacing="18">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="1.4*" />
@@ -103,13 +104,13 @@
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
                         <ComboBox
-                            Header="Equalizador"
+                            Header="{l:T Pt='Equalizador', En='Equalizer'}"
                             HorizontalAlignment="Stretch"
                             IsEnabled="{x:Bind ViewModel.PresetsAvailable, Mode=OneWay}"
                             ItemsSource="{x:Bind ViewModel.PresetNames}"
                             SelectedIndex="{x:Bind ViewModel.SelectedPresetIndex, Mode=TwoWay}" />
-                        <ToggleSwitch Grid.Column="1" Header="Modo jogo" IsEnabled="{x:Bind ViewModel.GameModeAvailable, Mode=OneWay}" IsOn="{x:Bind ViewModel.GameMode, Mode=TwoWay}" />
-                        <ToggleSwitch Grid.Column="2" Header="Modo sono" IsEnabled="{x:Bind ViewModel.SleepModeAvailable, Mode=OneWay}" IsOn="{x:Bind ViewModel.SleepMode, Mode=TwoWay}" />
+                        <ToggleSwitch Grid.Column="1" Header="{l:T Pt='Modo jogo', En='Game mode'}" IsEnabled="{x:Bind ViewModel.GameModeAvailable, Mode=OneWay}" IsOn="{x:Bind ViewModel.GameMode, Mode=TwoWay}" />
+                        <ToggleSwitch Grid.Column="2" Header="{l:T Pt='Modo sono', En='Sleep mode'}" IsEnabled="{x:Bind ViewModel.SleepModeAvailable, Mode=OneWay}" IsOn="{x:Bind ViewModel.SleepMode, Mode=TwoWay}" />
                     </Grid>
                     <TextBlock Style="{StaticResource CaptionStyle}" Text="{x:Bind ViewModel.CapabilitySummary, Mode=OneWay}" />
                 </StackPanel>
@@ -118,10 +119,10 @@
             <Border Style="{StaticResource CardStyle}" Visibility="{x:Bind HasCandidatesOrScanning, Mode=OneWay}">
                 <StackPanel Spacing="10">
                     <Grid>
-                        <TextBlock Style="{StaticResource CardTitleStyle}" Text="Fones QCY por perto" />
+                        <TextBlock Style="{StaticResource CardTitleStyle}" Text="{l:T Pt='Fones QCY por perto', En='QCY earbuds nearby'}" />
                         <ProgressRing HorizontalAlignment="Right" Width="20" Height="20" IsActive="{x:Bind ViewModel.IsScanning, Mode=OneWay}" />
                     </Grid>
-                    <TextBlock Style="{StaticResource CaptionStyle}" Text="Escolha o fone para conectar. O DeskBuds lembra a escolha para as próximas vezes." />
+                    <TextBlock Style="{StaticResource CaptionStyle}" Text="{l:T Pt='Escolha o fone para conectar. O DeskBuds lembra a escolha para as próximas vezes.', En='Pick the earbuds to connect. DeskBuds remembers your choice for next time.'}" />
                     <ListView ItemsSource="{x:Bind ViewModel.Candidates}" IsItemClickEnabled="True" ItemClick="Candidate_ItemClick" SelectionMode="None">
                         <ListView.ItemTemplate>
                             <DataTemplate x:DataType="vm:CandidateItem">
@@ -137,10 +138,10 @@
 
             <Border Style="{StaticResource CardStyle}" Visibility="{x:Bind ViewModel.IsDisconnected, Mode=OneWay}">
                 <StackPanel Spacing="8">
-                    <TextBlock Style="{StaticResource CardTitleStyle}" Text="Não conecta?" />
-                    <TextBlock Style="{StaticResource CaptionStyle}" Text="1. Pareie o QCY Buds com o Windows normalmente (Configurações › Bluetooth) para ouvir áudio." />
-                    <TextBlock Style="{StaticResource CaptionStyle}" Text="2. O canal de controle é BLE e só anuncia por alguns segundos: abra o estojo ou tire um fone dele e clique em Conectar." />
-                    <TextBlock Style="{StaticResource CaptionStyle}" Text="3. Se o app oficial estiver aberto no celular, feche-o: alguns firmwares aceitam um único controlador por vez." />
+                    <TextBlock Style="{StaticResource CardTitleStyle}" Text="{l:T Pt='Não conecta?', En='Not connecting?'}" />
+                    <TextBlock Style="{StaticResource CaptionStyle}" Text="{l:T Pt='1. Pareie o QCY Buds com o Windows normalmente (Configurações › Bluetooth) para ouvir áudio.', En='1. Pair the QCY Buds with Windows as usual (Settings › Bluetooth) to hear audio.'}" />
+                    <TextBlock Style="{StaticResource CaptionStyle}" Text="{l:T Pt='2. O canal de controle é BLE e só anuncia por alguns segundos: abra o estojo ou tire um fone dele e clique em Conectar.', En='2. The control channel is BLE and only advertises for a few seconds: open the case or take an earbud out, then click Connect.'}" />
+                    <TextBlock Style="{StaticResource CaptionStyle}" Text="{l:T Pt='3. Se o app oficial estiver aberto no celular, feche-o: alguns firmwares aceitam um único controlador por vez.', En='3. If the official app is open on your phone, close it: some firmwares accept only one controller at a time.'}" />
                 </StackPanel>
             </Border>
         </StackPanel>

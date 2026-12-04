@@ -19,8 +19,9 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
 
     private static readonly (string Label, ushort? Minutes)[] AutoPowerOffChoices =
     [
-        ("Nunca", null), ("5 minutos", 5), ("10 minutos", 10), ("15 minutos", 15),
-        ("30 minutos", 30), ("1 hora", 60), ("2 horas", 120),
+        (Loc.T("Nunca", "Never"), null), (Loc.T("5 minutos", "5 minutes"), 5), (Loc.T("10 minutos", "10 minutes"), 10),
+        (Loc.T("15 minutos", "15 minutes"), 15), (Loc.T("30 minutos", "30 minutes"), 30), (Loc.T("1 hora", "1 hour"), 60),
+        (Loc.T("2 horas", "2 hours"), 120),
     ];
 
     private readonly SettingsStore _store = new();
@@ -102,8 +103,8 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
     [ObservableProperty] public partial bool IsBusy { get; set; }
     [ObservableProperty] public partial string DeviceTitle { get; set; } = "QCY Buds";
     [ObservableProperty] public partial string ProductName { get; set; } = "QCY Buds";
-    [ObservableProperty] public partial string ConnectionText { get; set; } = "Desconectado";
-    [ObservableProperty] public partial string StatusMessage { get; set; } = "Pronto para procurar o QCY Buds.";
+    [ObservableProperty] public partial string ConnectionText { get; set; } = Loc.T("Desconectado", "Disconnected");
+    [ObservableProperty] public partial string StatusMessage { get; set; } = Loc.T("Pronto para procurar o QCY Buds.", "Ready to look for the QCY Buds.");
     [ObservableProperty] public partial string FirmwareText { get; set; } = "—";
     [ObservableProperty] public partial double LeftBattery { get; set; }
     [ObservableProperty] public partial double RightBattery { get; set; }
@@ -111,9 +112,9 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
     [ObservableProperty] public partial string LeftBatteryText { get; set; } = "—";
     [ObservableProperty] public partial string RightBatteryText { get; set; } = "—";
     [ObservableProperty] public partial string CaseBatteryText { get; set; } = "—";
-    [ObservableProperty] public partial string BatteryCaption { get; set; } = "Sem leitura ainda";
+    [ObservableProperty] public partial string BatteryCaption { get; set; } = Loc.T("Sem leitura ainda", "No reading yet");
     [ObservableProperty] public partial string TrayToolTip { get; set; } = "DeskBuds";
-    [ObservableProperty] public partial string CapabilitySummary { get; set; } = "Os recursos são detectados ao conectar.";
+    [ObservableProperty] public partial string CapabilitySummary { get; set; } = Loc.T("Os recursos são detectados ao conectar.", "Features are detected on connect.");
     [ObservableProperty] public partial bool NoticeOpen { get; set; }
     [ObservableProperty] public partial string NoticeTitle { get; set; } = string.Empty;
     [ObservableProperty] public partial string NoticeMessage { get; set; } = string.Empty;
@@ -135,10 +136,10 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
     [ObservableProperty] public partial bool PresetsAvailable { get; set; }
     [ObservableProperty] public partial bool CustomEqAvailable { get; set; }
     [ObservableProperty] public partial bool CustomEqDirty { get; set; }
-    [ObservableProperty] public partial string EqCaption { get; set; } = "Conecte o fone para ler o equalizador.";
+    [ObservableProperty] public partial string EqCaption { get; set; } = Loc.T("Conecte o fone para ler o equalizador.", "Connect the earbuds to read the equalizer.");
     [ObservableProperty] public partial double Balance { get; set; } = 50;
     [ObservableProperty] public partial bool BalanceAvailable { get; set; }
-    [ObservableProperty] public partial string BalanceText { get; set; } = "Centro";
+    [ObservableProperty] public partial string BalanceText { get; set; } = Loc.T("Centro", "Center");
 
     // ---------------- Controles ----------------
 
@@ -147,7 +148,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
 
     [ObservableProperty] public partial bool GesturesAvailable { get; set; }
     [ObservableProperty] public partial bool HasCallGestures { get; set; }
-    [ObservableProperty] public partial string GestureCaption { get; set; } = "Os gestos aparecem aqui conforme o fone informa.";
+    [ObservableProperty] public partial string GestureCaption { get; set; } = Loc.T("Os gestos aparecem aqui conforme o fone informa.", "Gestures show up here as the earbuds report them.");
 
     // ---------------- Dispositivo ----------------
 
@@ -196,10 +197,10 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
     [ObservableProperty] public partial string QueryOpcodeText { get; set; } = "09";
     [ObservableProperty] public partial string RawFrameText { get; set; } = string.Empty;
     [ObservableProperty] public partial string LabResult { get; set; } = string.Empty;
-    [ObservableProperty] public partial string CharacteristicsText { get; set; } = "Conecte o fone para listar as características do serviço A001.";
+    [ObservableProperty] public partial string CharacteristicsText { get; set; } = Loc.T("Conecte o fone para listar as características do serviço A001.", "Connect the earbuds to list the A001 service characteristics.");
     [ObservableProperty] public partial string NewActionName { get; set; } = string.Empty;
     [ObservableProperty] public partial string NewActionFrame { get; set; } = string.Empty;
-    [ObservableProperty] public partial string CaptureSummary { get; set; } = "Nenhuma captura carregada.";
+    [ObservableProperty] public partial string CaptureSummary { get; set; } = Loc.T("Nenhuma captura carregada.", "No capture loaded.");
 
     public string SafeQueryList => string.Join(" ", QcyOpcodes.SafeQueries.Order().Select(op => op.ToString("X2")));
 
@@ -245,14 +246,14 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
         }
 
         IsBusy = true;
-        ConnectionText = "Conectando…";
+        ConnectionText = Loc.T("Conectando…", "Connecting…");
         try
         {
             await _manager.ConnectAutomaticallyAsync();
         }
         catch (Exception exception)
         {
-            ConnectionText = "Desconectado";
+            ConnectionText = Loc.T("Desconectado", "Disconnected");
             StatusMessage = Friendly(exception);
         }
         finally
@@ -268,7 +269,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
         if (AutoReconnect)
         {
             // Desconectar manualmente pausa a reconexão até o próximo "Conectar".
-            StatusMessage = "Desconectado. A reconexão automática volta quando você conectar de novo.";
+            StatusMessage = Loc.T("Desconectado. A reconexão automática volta quando você conectar de novo.", "Disconnected. Automatic reconnect resumes when you connect again.");
         }
     }
 
@@ -285,11 +286,11 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
         try
         {
             await client.RefreshAsync();
-            ShowNotice("Atualizado", "Estado relido do fone.", InfoBarSeverity.Success);
+            ShowNotice(Loc.T("Atualizado", "Updated"), Loc.T("Estado relido do fone.", "State re-read from the earbuds."), InfoBarSeverity.Success);
         }
         catch (Exception exception)
         {
-            ShowNotice("Falha ao atualizar", Friendly(exception), InfoBarSeverity.Error);
+            ShowNotice(Loc.T("Falha ao atualizar", "Update failed"), Friendly(exception), InfoBarSeverity.Error);
         }
         finally
         {
@@ -309,7 +310,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
         Candidates.Clear();
         try
         {
-            StatusMessage = "Procurando fones QCY por 10 segundos… abra o estojo.";
+            StatusMessage = Loc.T("Procurando fones QCY por 10 segundos… abra o estojo.", "Looking for QCY earbuds for 10 seconds… open the case.");
             var found = await _manager.ScanAsync(TimeSpan.FromSeconds(10));
             foreach (var candidate in found)
             {
@@ -317,8 +318,8 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
             }
 
             StatusMessage = found.Count == 0
-                ? "Nenhum fone QCY anunciou. Abra o estojo perto do PC e tente de novo."
-                : $"{found.Count} fone(s) QCY encontrado(s).";
+                ? Loc.T("Nenhum fone QCY anunciou. Abra o estojo perto do PC e tente de novo.", "No QCY earbuds advertised. Open the case near the PC and try again.")
+                : Loc.T($"{found.Count} fone(s) QCY encontrado(s).", $"{found.Count} QCY earbud(s) found.");
         }
         catch (Exception exception)
         {
@@ -343,7 +344,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
         }
         catch (Exception exception)
         {
-            ShowNotice("Não conectou", Friendly(exception), InfoBarSeverity.Error);
+            ShowNotice(Loc.T("Não conectou", "Could not connect"), Friendly(exception), InfoBarSeverity.Error);
         }
         finally
         {
@@ -372,7 +373,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
         BuildEqualizerLayout(client.State.Product, client.State.EqualizerCurve);
         ApplyState(client.State);
         CharacteristicsText = string.Join(Environment.NewLine, client.Characteristics.Select(info =>
-            $"{QcyUuids.Describe(info.Uuid),-6} {(info.CanRead ? "leitura " : string.Empty)}{(info.CanWrite ? "escrita " : string.Empty)}{(info.CanNotify ? "notificação" : string.Empty)}"));
+            $"{QcyUuids.Describe(info.Uuid),-6} {(info.CanRead ? Loc.T("leitura ", "read ") : string.Empty)}{(info.CanWrite ? Loc.T("escrita ", "write ") : string.Empty)}{(info.CanNotify ? Loc.T("notificação", "notify") : string.Empty)}"));
 
         if (ReapplyOnConnect)
         {
@@ -401,7 +402,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
             }
 
             OnPropertyChanged(nameof(IsDisconnected));
-            ConnectionText = state.IsConnected ? "Conectado" : "Desconectado";
+            ConnectionText = state.IsConnected ? Loc.T("Conectado", "Connected") : Loc.T("Desconectado", "Disconnected");
             ProductName = state.Product.Name;
             DeviceTitle = state.ReportedName ?? state.ConnectionName;
             FirmwareText = state.FirmwareVersion ?? "—";
@@ -414,7 +415,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
             {
                 _windowsEstimate = false;
                 ApplyBattery(state.Battery);
-                BatteryCaption = state.BatteryUpdatedAt is DateTimeOffset at ? $"Lido do fone às {at:HH:mm}" : "Lido do fone";
+                BatteryCaption = state.BatteryUpdatedAt is DateTimeOffset at ? Loc.T($"Lido do fone às {at:HH:mm}", $"Read from the earbuds at {at:HH:mm}") : Loc.T("Lido do fone", "Read from the earbuds");
                 EvaluateBatteryAlerts(state.Battery);
             }
 
@@ -463,14 +464,14 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
         {
             IsConnected = false;
             OnPropertyChanged(nameof(IsDisconnected));
-            ConnectionText = "Desconectado";
+            ConnectionText = Loc.T("Desconectado", "Disconnected");
             GameModeAvailable = SleepModeAvailable = AutoPowerOffAvailable = BalanceAvailable = false;
             RenameAvailable = ResetAvailable = PresetsAvailable = CustomEqAvailable = GesturesAvailable = false;
-            EqCaption = "Conecte o fone para ler o equalizador.";
-            CapabilitySummary = "Os recursos são detectados ao conectar.";
+            EqCaption = Loc.T("Conecte o fone para ler o equalizador.", "Connect the earbuds to read the equalizer.");
+            CapabilitySummary = Loc.T("Os recursos são detectados ao conectar.", "Features are detected on connect.");
             if (!_windowsEstimate && LeftBattery + RightBattery + CaseBattery > 0)
             {
-                BatteryCaption = $"Última leitura · {BatteryCaption}";
+                BatteryCaption = Loc.T($"Última leitura · {BatteryCaption}", $"Last reading · {BatteryCaption}");
             }
 
             UpdateTrayToolTip();
@@ -503,7 +504,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
         LeftBattery = RightBattery = estimate.Percentage;
         LeftBatteryText = RightBatteryText = $"{estimate.Percentage}%*";
         CaseBatteryText = "—";
-        BatteryCaption = "* Estimativa geral do Windows; conectando para ler cada lado";
+        BatteryCaption = Loc.T("* Estimativa geral do Windows; conectando para ler cada lado", "* Overall Windows estimate; connecting to read each side");
         UpdateTrayToolTip();
     }
 
@@ -516,37 +517,44 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
 
         _windowsEstimate = false;
         ApplyBattery(candidate.Battery);
-        BatteryCaption = $"Do anúncio BLE às {DateTime.Now:HH:mm}";
+        BatteryCaption = Loc.T($"Do anúncio BLE às {DateTime.Now:HH:mm}", $"From the BLE advertisement at {DateTime.Now:HH:mm}");
         UpdateTrayToolTip();
     }
 
     private void UpdateTrayToolTip() =>
-        TrayToolTip = $"{DeviceTitle} · {(IsConnected ? "conectado" : "desconectado")}\nE {LeftBatteryText} · D {RightBatteryText} · Estojo {CaseBatteryText}";
+        TrayToolTip = $"{DeviceTitle} · {(IsConnected ? Loc.T("conectado", "connected") : Loc.T("desconectado", "disconnected"))}\n" +
+        Loc.T($"E {LeftBatteryText} · D {RightBatteryText} · Estojo {CaseBatteryText}", $"L {LeftBatteryText} · R {RightBatteryText} · Case {CaseBatteryText}");
 
     private static string BuildCapabilitySummary(QcyDeviceState state)
     {
         var features = new (QcyFeature Feature, string Label)[]
         {
-            (QcyFeature.Equalizer, "Equalizador"), (QcyFeature.KeyFunctions, "Gestos"), (QcyFeature.GameMode, "Modo jogo"),
-            (QcyFeature.SleepMode, "Modo sono"), (QcyFeature.AutoPowerOff, "Desligamento automático"),
-            (QcyFeature.SoundBalance, "Balanço"), (QcyFeature.DeviceName, "Renomear"), (QcyFeature.ResetDefaults, "Reset"),
+            (QcyFeature.Equalizer, Loc.T("Equalizador", "Equalizer")), (QcyFeature.KeyFunctions, Loc.T("Gestos", "Gestures")),
+            (QcyFeature.GameMode, Loc.T("Modo jogo", "Game mode")), (QcyFeature.SleepMode, Loc.T("Modo sono", "Sleep mode")),
+            (QcyFeature.AutoPowerOff, Loc.T("Desligamento automático", "Auto power-off")), (QcyFeature.SoundBalance, Loc.T("Balanço", "Balance")),
+            (QcyFeature.DeviceName, Loc.T("Renomear", "Rename")), (QcyFeature.ResetDefaults, "Reset"),
         };
         var confirmed = features.Where(item => state.Status(item.Feature) == FeatureStatus.Confirmed).Select(item => item.Label).ToArray();
         var expected = features.Where(item => state.Status(item.Feature) == FeatureStatus.Expected).Select(item => item.Label).ToArray();
-        var text = confirmed.Length == 0 ? "Nenhum recurso confirmado ainda." : $"Confirmados pelo fone: {string.Join(", ", confirmed)}.";
+        var text = confirmed.Length == 0
+            ? Loc.T("Nenhum recurso confirmado ainda.", "No features confirmed yet.")
+            : Loc.T("Confirmados pelo fone: ", "Confirmed by the earbuds: ") + string.Join(", ", confirmed) + ".";
         if (!state.Layout.Verified)
         {
-            text = $"Conectado pelo serviço {state.Layout.Name}, cujo protocolo de comandos ainda não foi decifrado: " +
-                   "os controles ficam bloqueados para não enviar comandos às cegas. Capture o app oficial (Laboratório › Captura) para destravá-los. " + text;
+            text = Loc.T(
+                $"Conectado pelo serviço {state.Layout.Name}, cujo protocolo de comandos ainda não foi decifrado: " +
+                "os controles ficam bloqueados para não enviar comandos às cegas. Capture o app oficial (Laboratório › Captura) para destravá-los. ",
+                $"Connected through service {state.Layout.Name}, whose command protocol has not been decoded yet: " +
+                "controls stay locked so no commands are sent blindly. Capture the official app (Lab › Capture) to unlock them. ") + text;
         }
         if (expected.Length > 0)
         {
-            text += $" Listados no catálogo, sem leitura de confirmação: {string.Join(", ", expected)}.";
+            text += Loc.T(" Listados no catálogo, sem leitura de confirmação: ", " Listed in the catalog, without a confirmation read: ") + string.Join(", ", expected) + ".";
         }
 
         if (state.Product.Supports(QcyFeature.FindEarphone))
         {
-            text += " Localizar fone: o app oficial toca o som pelo áudio, sem comando Bluetooth; use Dispositivo › Localizar fone.";
+            text += Loc.T(" Localizar fone: o app oficial toca o som pelo áudio, sem comando Bluetooth; use Dispositivo › Localizar fone.", " Find earbud: the official app plays the sound through audio, with no Bluetooth command; use Device › Find earbud.");
         }
 
         return text;
@@ -582,7 +590,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
             PresetNames.Add(name);
         }
 
-        PresetNames.Add("Personalizado");
+        PresetNames.Add(Loc.T("Personalizado", "Custom"));
     }
 
     private void ApplyEqualizer(QcyDeviceState state)
@@ -611,18 +619,20 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
 
         EqCaption = (PresetsAvailable, CustomEqAvailable) switch
         {
-            (true, true) => $"Presets e curva personalizada de {EqBands.Count} bandas ({spec?.MinGain:+0;-0} a {spec?.MaxGain:+0} dB) disponíveis · gravação {Describe(state.EqualizerWritePath)}.",
-            (true, false) => "Presets disponíveis. O firmware não devolveu a curva, então a edição por banda fica bloqueada para não gravar às cegas.",
-            (false, true) => "Curva personalizada disponível; este firmware não expõe a troca direta de presets.",
-            _ => state.IsConnected ? "Este firmware não expôs um canal de equalizador." : "Conecte o fone para ler o equalizador.",
+            (true, true) => Loc.T(
+                $"Presets e curva personalizada de {EqBands.Count} bandas ({spec?.MinGain:+0;-0} a {spec?.MaxGain:+0} dB) disponíveis · gravação {Describe(state.EqualizerWritePath)}.",
+                $"Presets and {EqBands.Count}-band custom curve ({spec?.MinGain:+0;-0} to {spec?.MaxGain:+0} dB) available · writing {Describe(state.EqualizerWritePath)}."),
+            (true, false) => Loc.T("Presets disponíveis. O firmware não devolveu a curva, então a edição por banda fica bloqueada para não gravar às cegas.", "Presets available. The firmware did not return the curve, so per-band editing stays locked to avoid writing blindly."),
+            (false, true) => Loc.T("Curva personalizada disponível; este firmware não expõe a troca direta de presets.", "Custom curve available; this firmware does not expose direct preset switching."),
+            _ => state.IsConnected ? Loc.T("Este firmware não expôs um canal de equalizador.", "This firmware exposed no equalizer channel.") : Loc.T("Conecte o fone para ler o equalizador.", "Connect the earbuds to read the equalizer."),
         };
 
         static string Describe(EqualizerWritePath path) => path switch
         {
-            EqualizerWritePath.DirectCharacteristic => "direta em 000B",
-            EqualizerWritePath.CommandV1 => "pelo comando 0x20",
-            EqualizerWritePath.CommandV2 => "pelo comando 0x22",
-            _ => "indisponível",
+            EqualizerWritePath.DirectCharacteristic => Loc.T("direta em 000B", "direct on 000B"),
+            EqualizerWritePath.CommandV1 => Loc.T("pelo comando 0x20", "via command 0x20"),
+            EqualizerWritePath.CommandV2 => Loc.T("pelo comando 0x22", "via command 0x22"),
+            _ => Loc.T("indisponível", "unavailable"),
         };
     }
 
@@ -642,7 +652,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
         var preset = (byte)value;
         _settings.EqualizerPreset = preset;
         Persist();
-        RunDevice(client => client.SetEqualizerPresetAsync(preset), $"Preset {spec.Presets[value]}");
+        RunDevice(client => client.SetEqualizerPresetAsync(preset), Loc.T($"Preset {spec.Presets[value]}", $"Preset {spec.Presets[value]}"));
     }
 
     private void Band_GainEdited(object? sender, EventArgs e)
@@ -669,7 +679,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
             var outcome = await client.SetCustomEqualizerAsync(gains);
             OnUi(() => CustomEqDirty = false);
             return outcome;
-        }, "Curva personalizada");
+        }, Loc.T("Curva personalizada", "Custom curve"));
     }
 
     [RelayCommand]
@@ -683,7 +693,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
         }
 
         CustomEqDirty = true;
-        ShowNotice("Curva carregada", $"\"{curve.Name}\" está nos controles. Clique em Aplicar para gravar no fone.", InfoBarSeverity.Informational);
+        ShowNotice(Loc.T("Curva carregada", "Curve loaded"), Loc.T($"\"{curve.Name}\" está nos controles. Clique em Aplicar para gravar no fone.", $"\"{curve.Name}\" is in the controls. Click Apply to write it to the earbuds."), InfoBarSeverity.Informational);
     }
 
     public void SaveCurrentCurve(string name)
@@ -736,7 +746,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
                 {
                     _settings.SoundBalance = (byte)target;
                     Persist();
-                    RunDevice(client => client.SetSoundBalanceAsync(target), "Balanço");
+                    RunDevice(client => client.SetSoundBalanceAsync(target), Loc.T("Balanço", "Balance"));
                 });
             }
         }, TaskScheduler.Default);
@@ -748,7 +758,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
     private void UpdateBalanceText()
     {
         var value = (int)Math.Round(Balance);
-        BalanceText = value == 50 ? "Centro" : value < 50 ? $"Mais à esquerda ({50 - value})" : $"Mais à direita ({value - 50})";
+        BalanceText = value == 50 ? Loc.T("Centro", "Center") : value < 50 ? Loc.T($"Mais à esquerda ({50 - value})", $"More to the left ({50 - value})") : Loc.T($"Mais à direita ({value - 50})", $"More to the right ({value - 50})");
     }
 
     // ---------------- Gestos ----------------
@@ -760,7 +770,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
         var current = MusicGestures.Concat(CallGestures).ToDictionary(row => row.KeyId);
         if (keys.Count == 0)
         {
-            GestureCaption = state.IsConnected ? "Este firmware não informou o mapa de gestos (000D)." : "Os gestos aparecem aqui conforme o fone informa.";
+            GestureCaption = state.IsConnected ? Loc.T("Este firmware não informou o mapa de gestos (000D).", "This firmware did not report the gesture map (000D).") : Loc.T("Os gestos aparecem aqui conforme o fone informa.", "Gestures show up here as the earbuds report them.");
             return;
         }
 
@@ -791,7 +801,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
         }
 
         HasCallGestures = CallGestures.Count > 0;
-        GestureCaption = $"{keys.Count} gestos lidos do fone. Gestos não exibidos aqui nunca são alterados.";
+        GestureCaption = Loc.T($"{keys.Count} gestos lidos do fone. Gestos não exibidos aqui nunca são alterados.", $"{keys.Count} gestures read from the earbuds. Gestures not shown here are never changed.");
     }
 
     private void Gesture_ActionEdited(object? sender, EventArgs e)
@@ -827,7 +837,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
                 }
 
                 Persist();
-                RunDevice(client => client.SetKeyFunctionsAsync(changes), changes.Count == 1 ? "Gesto" : $"{changes.Count} gestos");
+                RunDevice(client => client.SetKeyFunctionsAsync(changes), changes.Count == 1 ? Loc.T("Gesto", "Gesture") : Loc.T($"{changes.Count} gestos", $"{changes.Count} gestures"));
             });
         }, TaskScheduler.Default);
     }
@@ -843,7 +853,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
 
         _settings.GameMode = value;
         Persist();
-        RunDevice(client => client.SetGameModeAsync(value), value ? "Modo jogo ligado" : "Modo jogo desligado");
+        RunDevice(client => client.SetGameModeAsync(value), value ? Loc.T("Modo jogo ligado", "Game mode on") : Loc.T("Modo jogo desligado", "Game mode off"));
     }
 
     partial void OnSleepModeChanged(bool value)
@@ -855,7 +865,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
 
         _settings.SleepMode = value;
         Persist();
-        RunDevice(client => client.SetSleepModeAsync(value), value ? "Modo sono ligado" : "Modo sono desligado");
+        RunDevice(client => client.SetSleepModeAsync(value), value ? Loc.T("Modo sono ligado", "Sleep mode on") : Loc.T("Modo sono desligado", "Sleep mode off"));
     }
 
     partial void OnSelectedAutoPowerOffIndexChanged(int value)
@@ -866,7 +876,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
         }
 
         var minutes = AutoPowerOffChoices[value].Minutes;
-        RunDevice(client => client.SetAutoPowerOffAsync(minutes), $"Desligamento automático: {AutoPowerOffChoices[value].Label}");
+        RunDevice(client => client.SetAutoPowerOffAsync(minutes), Loc.T($"Desligamento automático: {AutoPowerOffChoices[value].Label}", $"Auto power-off: {AutoPowerOffChoices[value].Label}"));
     }
 
     private int IndexForAutoPowerOff(QcyDeviceState state, ushort minutes)
@@ -886,19 +896,19 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
         var name = NewDeviceName.Trim();
         if (name.Length == 0)
         {
-            ShowNotice("Nome vazio", "Digite um nome para o fone.", InfoBarSeverity.Warning);
+            ShowNotice(Loc.T("Nome vazio", "Empty name"), Loc.T("Digite um nome para o fone.", "Type a name for the earbuds."), InfoBarSeverity.Warning);
             return;
         }
 
-        RunDevice(client => client.SetDeviceNameAsync(name), $"Nome \"{name}\"",
-            extra: " O Windows e o celular podem mostrar o nome novo só depois de esquecer e parear o fone de novo.");
+        RunDevice(client => client.SetDeviceNameAsync(name), Loc.T($"Nome \"{name}\"", $"Name \"{name}\""),
+            extra: Loc.T(" O Windows e o celular podem mostrar o nome novo só depois de esquecer e parear o fone de novo.", " Windows and your phone may show the new name only after forgetting and re-pairing the earbuds."));
     }
 
     [RelayCommand]
-    private void FindLeft() => Find(left: true, right: false, "esquerdo");
+    private void FindLeft() => Find(left: true, right: false, Loc.T("esquerdo", "left"));
 
     [RelayCommand]
-    private void FindRight() => Find(left: false, right: true, "direito");
+    private void FindRight() => Find(left: false, right: true, Loc.T("direito", "right"));
 
     [RelayCommand]
     private void StopFind() => _finder.Stop();
@@ -908,11 +918,11 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
         try
         {
             _finder.Play(left, right);
-            ShowNotice("Localizar fone", $"Tocando bipes no fone {side} pela saída de áudio do Windows por 6 s. O QCY Buds precisa estar como saída de áudio deste PC.", InfoBarSeverity.Informational);
+            ShowNotice(Loc.T("Localizar fone", "Find earbud"), Loc.T($"Tocando bipes no fone {side} pela saída de áudio do Windows por 6 s. O QCY Buds precisa estar como saída de áudio deste PC.", $"Beeping the {side} earbud through the Windows audio output for 6 s. The QCY Buds must be this PC's audio output."), InfoBarSeverity.Informational);
         }
         catch (Exception exception)
         {
-            ShowNotice("Localizar fone", Friendly(exception), InfoBarSeverity.Error);
+            ShowNotice(Loc.T("Localizar fone", "Find earbud"), Friendly(exception), InfoBarSeverity.Error);
         }
     }
 
@@ -920,13 +930,13 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
     {
         await client.ResetDefaultsAsync();
         return WriteOutcome.SentUnconfirmed;
-    }, "Restaurar padrões", extra: " O fone pode reiniciar; o app reconecta sozinho.");
+    }, Loc.T("Restaurar padrões", "Restore defaults"), extra: Loc.T(" O fone pode reiniciar; o app reconecta sozinho.", " The earbuds may restart; the app reconnects on its own."));
 
     public void ClearPairing() => RunDevice(async client =>
     {
         await client.ClearPairingAsync();
         return WriteOutcome.SentUnconfirmed;
-    }, "Apagar pareamentos", extra: " Pareie o fone de novo no Windows e no celular.");
+    }, Loc.T("Apagar pareamentos", "Clear pairings"), extra: Loc.T(" Pareie o fone de novo no Windows e no celular.", " Pair the earbuds again on Windows and your phone."));
 
     partial void OnAutoReconnectChanged(bool value)
     {
@@ -979,7 +989,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
         }
         catch (Exception exception) when (exception is UnauthorizedAccessException or IOException or InvalidOperationException or System.Runtime.InteropServices.COMException)
         {
-            ShowNotice("Inicialização", $"Não foi possível alterar: {exception.Message}", InfoBarSeverity.Error);
+            ShowNotice(Loc.T("Inicialização", "Startup"), Loc.T($"Não foi possível alterar: {exception.Message}", $"Could not change it: {exception.Message}"), InfoBarSeverity.Error);
             actual = !value;
         }
 
@@ -1100,11 +1110,11 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
             try
             {
                 await client.SetGameModeAsync(enable);
-                ShowNotice("Modo jogo automático", enable ? $"Ligado para {name}." : "Restaurado ao sair do jogo.", InfoBarSeverity.Informational);
+                ShowNotice(Loc.T("Modo jogo automático", "Automatic game mode"), enable ? Loc.T($"Ligado para {name}.", $"On for {name}.") : Loc.T("Restaurado ao sair do jogo.", "Restored after leaving the game."), InfoBarSeverity.Informational);
             }
             catch (Exception exception)
             {
-                ShowNotice("Modo jogo automático", Friendly(exception), InfoBarSeverity.Warning);
+                ShowNotice(Loc.T("Modo jogo automático", "Automatic game mode"), Friendly(exception), InfoBarSeverity.Warning);
             }
         }
     }
@@ -1114,7 +1124,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
         if (GameModeAvailable)
         {
             GameMode = !GameMode;
-            AlertRequested?.Invoke(this, ("Modo jogo", GameMode ? "Ligado" : "Desligado"));
+            AlertRequested?.Invoke(this, (Loc.T("Modo jogo", "Game mode"), GameMode ? Loc.T("Ligado", "On") : Loc.T("Desligado", "Off")));
         }
     }
 
@@ -1124,7 +1134,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
         if (PresetsAvailable && count > 0)
         {
             SelectedPresetIndex = SelectedPresetIndex < 0 || SelectedPresetIndex >= count - 1 ? 0 : SelectedPresetIndex + 1;
-            AlertRequested?.Invoke(this, ("Equalizador", PresetNames[SelectedPresetIndex]));
+            AlertRequested?.Invoke(this, (Loc.T("Equalizador", "Equalizer"), PresetNames[SelectedPresetIndex]));
         }
     }
 
@@ -1135,7 +1145,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
         var imported = SettingsStore.Import(json);
         imported.Device ??= _settings.Device;
         _store.WriteNow(imported);
-        ShowNotice("Preferências importadas", "Reinicie o app para carregar todas as preferências importadas.", InfoBarSeverity.Success);
+        ShowNotice(Loc.T("Preferências importadas", "Preferences imported"), Loc.T("Reinicie o app para carregar todas as preferências importadas.", "Restart the app to load all imported preferences."), InfoBarSeverity.Success);
     }
 
     // ---------------- Laboratório ----------------
@@ -1158,9 +1168,9 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
     private void ClearTrace() => Trace.Clear();
 
     public string ExportTrace() =>
-        $"DeskBuds · registro de protocolo · {DateTime.Now:yyyy-MM-dd HH:mm}\n" +
-        $"Produto: {ProductName} · Firmware: {FirmwareText}\n" +
-        "Endereços Bluetooth não são registrados.\n\n" +
+        Loc.T($"DeskBuds · registro de protocolo · {DateTime.Now:yyyy-MM-dd HH:mm}\n", $"DeskBuds · protocol log · {DateTime.Now:yyyy-MM-dd HH:mm}\n") +
+        Loc.T($"Produto: {ProductName} · Firmware: {FirmwareText}\n", $"Product: {ProductName} · Firmware: {FirmwareText}\n") +
+        Loc.T("Endereços Bluetooth não são registrados.\n\n", "Bluetooth addresses are not logged.\n\n") +
         string.Join(Environment.NewLine, Trace.Select(line => line.Entry.ToString()));
 
     [RelayCommand]
@@ -1168,19 +1178,19 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
     {
         if (!TryParseByte(QueryOpcodeText, out var opcode))
         {
-            LabResult = "Digite um opcode em hexadecimal, ex.: 09";
+            LabResult = Loc.T("Digite um opcode em hexadecimal, ex.: 09", "Type an opcode in hexadecimal, e.g. 09");
             return;
         }
 
         if (!QcyOpcodes.SafeQueries.Contains(opcode) && !LabAdvancedMode)
         {
-            LabResult = $"0x{opcode:X2} não está na lista segura. Ligue o modo avançado para consultar outros opcodes.";
+            LabResult = Loc.T($"0x{opcode:X2} não está na lista segura. Ligue o modo avançado para consultar outros opcodes.", $"0x{opcode:X2} is not on the safe list. Turn on advanced mode to query other opcodes.");
             return;
         }
 
         if (_client is not { State.IsConnected: true } client)
         {
-            LabResult = "Conecte o fone primeiro.";
+            LabResult = Loc.T("Conecte o fone primeiro.", "Connect the earbuds first.");
             return;
         }
 
@@ -1188,7 +1198,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
         {
             var response = await client.QueryAsync(opcode);
             LabResult = response is null
-                ? $"0x{opcode:X2} ({QcyOpcodes.Name(opcode)}): sem resposta — o firmware provavelmente não implementa."
+                ? Loc.T($"0x{opcode:X2} ({QcyOpcodes.Name(opcode)}): sem resposta — o firmware provavelmente não implementa.", $"0x{opcode:X2} ({QcyOpcodes.Name(opcode)}): no response — the firmware probably does not implement it.")
                 : $"0x{opcode:X2} ({QcyOpcodes.Name(opcode)}): {Convert.ToHexString(response)}";
         }
         catch (Exception exception)
@@ -1198,7 +1208,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
     }
 
     [RelayCommand]
-    private async Task SendRawFrameAsync() => await SendFrameAsync(RawFrameText, "Quadro manual");
+    private async Task SendRawFrameAsync() => await SendFrameAsync(RawFrameText, Loc.T("Quadro manual", "Manual frame"));
 
     public async Task RunCustomActionAsync(CustomAction action) => await SendFrameAsync(action.FrameHex, action.Name);
 
@@ -1206,13 +1216,13 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
     {
         if (!LabAdvancedMode)
         {
-            LabResult = "Ligue o modo avançado para enviar quadros arbitrários.";
+            LabResult = Loc.T("Ligue o modo avançado para enviar quadros arbitrários.", "Turn on advanced mode to send arbitrary frames.");
             return;
         }
 
         if (_client is not { State.IsConnected: true } client)
         {
-            LabResult = "Conecte o fone primeiro.";
+            LabResult = Loc.T("Conecte o fone primeiro.", "Connect the earbuds first.");
             return;
         }
 
@@ -1224,7 +1234,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
                 ? commands[0].Parameters[0]
                 : commands[0].Opcode : (byte?)null;
             var response = await client.SendRawFrameAsync(frame, expect);
-            LabResult = $"{label}: enviado {Convert.ToHexString(frame)} · resposta {(response is null ? "nenhuma" : Convert.ToHexString(response))}";
+            LabResult = Loc.T($"{label}: enviado {Convert.ToHexString(frame)} · resposta {(response is null ? "nenhuma" : Convert.ToHexString(response))}", $"{label}: sent {Convert.ToHexString(frame)} · response {(response is null ? "none" : Convert.ToHexString(response))}");
         }
         catch (Exception exception)
         {
@@ -1239,7 +1249,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
         var hex = new string(NewActionFrame.Where(Uri.IsHexDigit).ToArray()).ToUpperInvariant();
         if (name.Length == 0 || hex.Length % 2 != 0 || !(QcyPacket.IsWellFormed(Convert.FromHexString(hex)) || DeskBuds.Protocol.Jieli.JlRcsp.IsWellFormed(Convert.FromHexString(hex))))
         {
-            LabResult = "Informe um nome e um quadro válido no formato FF <tam> <opcode> <len> <params>.";
+            LabResult = Loc.T("Informe um nome e um quadro válido no formato FF <tam> <opcode> <len> <params>.", "Enter a name and a valid frame in the FF <size> <opcode> <len> <params> format.");
             return;
         }
 
@@ -1269,20 +1279,20 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
                     uuid == QcyUuids.ResetV1 || uuid == QcyUuids.Battery)).ToArray();
             foreach (var item in relevant)
             {
-                var direction = item.Direction == AttDirection.HostToDevice ? "app → fone" : "fone → app";
+                var direction = item.Direction == AttDirection.HostToDevice ? Loc.T("app → fone", "app → buds") : Loc.T("fone → app", "buds → app");
                 var channel = item.CharacteristicUuid is Guid id ? QcyUuids.Describe(id) : $"h{item.AttributeHandle:X4}";
                 var decoded = string.Join("; ", item.QcyCommands.Select(command =>
                     command.Opcode == QcyOpcodes.RequestData && command.Parameters.Length == 1
-                        ? $"consulta {QcyOpcodes.Name(command.Parameters[0])}"
+                        ? Loc.T($"consulta {QcyOpcodes.Name(command.Parameters[0])}", $"query {QcyOpcodes.Name(command.Parameters[0])}")
                         : command.ToString()));
                 CaptureLines.Add($"{item.Timestamp:HH:mm:ss.fff}  {direction}  {channel,-6} {Convert.ToHexString(item.Value)}  {decoded}");
             }
 
-            CaptureSummary = $"{relevant.Length} eventos QCY de {events.Count} eventos ATT. Copie um quadro \"app → fone\" para uma ação personalizada.";
+            CaptureSummary = Loc.T($"{relevant.Length} eventos QCY de {events.Count} eventos ATT. Copie um quadro \"app → fone\" para uma ação personalizada.", $"{relevant.Length} QCY events out of {events.Count} ATT events. Copy an \"app → buds\" frame into a custom action.");
         }
         catch (Exception exception)
         {
-            CaptureSummary = $"Não foi possível ler a captura: {exception.Message}";
+            CaptureSummary = Loc.T($"Não foi possível ler a captura: {exception.Message}", $"Could not read the capture: {exception.Message}");
         }
     }
 
@@ -1292,7 +1302,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
     {
         if (_client is not { State.IsConnected: true } client)
         {
-            ShowNotice("Fone desconectado", $"{label}: salvo nas preferências; conecte o fone para aplicar.", InfoBarSeverity.Warning);
+            ShowNotice(Loc.T("Fone desconectado", "Earbuds disconnected"), Loc.T($"{label}: salvo nas preferências; conecte o fone para aplicar.", $"{label}: saved to preferences; connect the earbuds to apply."), InfoBarSeverity.Warning);
             return;
         }
 
@@ -1306,14 +1316,14 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
             var outcome = await action(client);
             OnUi(() => ShowNotice(
                 label,
-                (outcome == WriteOutcome.Confirmed ? "Confirmado pelo fone." : "Enviado. Este firmware não oferece leitura para confirmar.") + extra,
+                (outcome == WriteOutcome.Confirmed ? Loc.T("Confirmado pelo fone.", "Confirmed by the earbuds.") : Loc.T("Enviado. Este firmware não oferece leitura para confirmar.", "Sent. This firmware offers no read-back to confirm.")) + extra,
                 outcome == WriteOutcome.Confirmed ? InfoBarSeverity.Success : InfoBarSeverity.Informational));
         }
         catch (Exception exception)
         {
             OnUi(() =>
             {
-                ShowNotice($"{label}: não aplicado", Friendly(exception), InfoBarSeverity.Error);
+                ShowNotice(Loc.T($"{label}: não aplicado", $"{label}: not applied"), Friendly(exception), InfoBarSeverity.Error);
                 if (ReferenceEquals(client, _client))
                 {
                     ApplyState(client.State); // volta a tela para o que o fone realmente tem
@@ -1331,19 +1341,19 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
             if (_settings.GameMode is bool game && state.GameMode is bool currentGame && game != currentGame)
             {
                 await client.SetGameModeAsync(game);
-                applied.Add("modo jogo");
+                applied.Add(Loc.T("modo jogo", "game mode"));
             }
 
             if (_settings.SleepMode is bool sleep && state.SleepMode is bool currentSleep && sleep != currentSleep)
             {
                 await client.SetSleepModeAsync(sleep);
-                applied.Add("modo sono");
+                applied.Add(Loc.T("modo sono", "sleep mode"));
             }
 
             if (_settings.SoundBalance is byte balance && state.SoundBalance is byte currentBalance && balance != currentBalance)
             {
                 await client.SetSoundBalanceAsync(balance);
-                applied.Add("balanço");
+                applied.Add(Loc.T("balanço", "balance"));
             }
 
             var custom = state.Product.Equalizer?.CustomPresetIndex;
@@ -1352,7 +1362,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
                 if (preset == custom && state.CanWriteCustomEqualizer)
                 {
                     await client.SetCustomEqualizerAsync(_settings.CustomEqualizer);
-                    applied.Add("curva personalizada");
+                    applied.Add(Loc.T("curva personalizada", "custom curve"));
                 }
                 else if (preset != custom && state.CanSelectEqualizerPreset)
                 {
@@ -1367,17 +1377,17 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
             if (gestureChanges.Count > 0)
             {
                 await client.SetKeyFunctionsAsync(gestureChanges);
-                applied.Add("gestos");
+                applied.Add(Loc.T("gestos", "gestures"));
             }
 
             if (applied.Count > 0)
             {
-                OnUi(() => ShowNotice("Perfil reaplicado", string.Join(", ", applied), InfoBarSeverity.Success));
+                OnUi(() => ShowNotice(Loc.T("Perfil reaplicado", "Profile reapplied"), string.Join(", ", applied), InfoBarSeverity.Success));
             }
         }
         catch (Exception exception)
         {
-            OnUi(() => ShowNotice("Perfil não reaplicado por completo", Friendly(exception), InfoBarSeverity.Warning));
+            OnUi(() => ShowNotice(Loc.T("Perfil não reaplicado por completo", "Profile not fully reapplied"), Friendly(exception), InfoBarSeverity.Warning));
         }
     }
 
@@ -1391,7 +1401,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
             }
             catch (Exception exception) when (exception is not OperationCanceledException)
             {
-                BatteryCaption = "Leitura automática falhou; tentando de novo em breve";
+                BatteryCaption = Loc.T("Leitura automática falhou; tentando de novo em breve", "Automatic read failed; retrying soon");
             }
         }
     }
@@ -1406,7 +1416,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
         var alerts = _batteryAlerts.Evaluate(battery);
         if (alerts.Count > 0)
         {
-            AlertRequested?.Invoke(this, ($"Bateria baixa no {DeviceTitle}", string.Join(" · ", alerts)));
+            AlertRequested?.Invoke(this, (Loc.T($"Bateria baixa no {DeviceTitle}", $"Low battery on {DeviceTitle}"), string.Join(" · ", alerts)));
         }
     }
 
@@ -1430,6 +1440,28 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
     }
 
     private void Persist() => _store.Save(_settings);
+
+    public IReadOnlyList<string> LanguageOptions { get; } =
+        [Loc.T("Automático (idioma do Windows)", "Automatic (Windows language)"), "Português", "English"];
+
+    /// <summary>0 = automático, 1 = português, 2 = inglês. Vale ao reiniciar o app.</summary>
+    public int LanguageIndex
+    {
+        get => _settings.Language switch { Loc.Portuguese => 1, Loc.English => 2, _ => 0 };
+        set
+        {
+            var language = value switch { 1 => Loc.Portuguese, 2 => Loc.English, _ => Loc.Automatic };
+            if (language == _settings.Language)
+            {
+                return;
+            }
+
+            _settings.Language = language;
+            Persist();
+            OnPropertyChanged();
+            ShowNotice("Idioma · Language", "Reinicie o DeskBuds para aplicar. · Restart DeskBuds to apply.", InfoBarSeverity.Informational);
+        }
+    }
 
     public bool IsRatingPromptDue => IsConnected && RatingPromptPolicy.IsDue(_settings);
 
@@ -1477,8 +1509,8 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
 
     private static string Friendly(Exception exception) => exception switch
     {
-        UnauthorizedAccessException => "O Windows bloqueou o acesso ao Bluetooth. Verifique Configurações › Privacidade › Bluetooth.",
-        OperationCanceledException => "Operação Bluetooth cancelada.",
+        UnauthorizedAccessException => Loc.T("O Windows bloqueou o acesso ao Bluetooth. Verifique Configurações › Privacidade › Bluetooth.", "Windows blocked Bluetooth access. Check Settings › Privacy › Bluetooth."),
+        OperationCanceledException => Loc.T("Operação Bluetooth cancelada.", "Bluetooth operation canceled."),
         _ => exception.Message,
     };
 

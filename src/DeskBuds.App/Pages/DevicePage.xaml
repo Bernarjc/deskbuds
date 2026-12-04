@@ -3,21 +3,22 @@
     x:Class="DeskBuds.App.Pages.DevicePage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:l="using:DeskBuds.App.Localization"
     Background="Transparent">
 
     <ScrollViewer Style="{StaticResource PageScrollStyle}">
         <StackPanel MaxWidth="980" Padding="32,20,32,40" Spacing="18">
             <StackPanel>
-                <TextBlock Style="{StaticResource PageTitleStyle}" Text="Dispositivo" />
+                <TextBlock Style="{StaticResource PageTitleStyle}" Text="{l:T Pt='Dispositivo', En='Device'}" />
                 <TextBlock Margin="0,4,0,0" Foreground="{StaticResource DeskMutedBrush}" Text="{x:Bind ViewModel.CapabilitySummary, Mode=OneWay}" TextWrapping="Wrap" />
             </StackPanel>
 
             <Border Style="{StaticResource CardStyle}">
                 <StackPanel Spacing="12">
-                    <TextBlock Style="{StaticResource CardTitleStyle}" Text="Modos" />
-                    <ToggleSwitch Header="Modo jogo — reduz a latência do áudio para jogos e vídeos" IsEnabled="{x:Bind ViewModel.GameModeAvailable, Mode=OneWay}" IsOn="{x:Bind ViewModel.GameMode, Mode=TwoWay}" />
-                    <ToggleSwitch Header="Modo sono — reduz avisos e luzes para dormir com os fones" IsEnabled="{x:Bind ViewModel.SleepModeAvailable, Mode=OneWay}" IsOn="{x:Bind ViewModel.SleepMode, Mode=TwoWay}" />
-                    <ComboBox Width="260" Header="Desligar automaticamente fora do estojo sem uso"
+                    <TextBlock Style="{StaticResource CardTitleStyle}" Text="{l:T Pt='Modos', En='Modes'}" />
+                    <ToggleSwitch Header="{l:T Pt='Modo jogo — reduz a latência do áudio para jogos e vídeos', En='Game mode — lowers audio latency for games and videos'}" IsEnabled="{x:Bind ViewModel.GameModeAvailable, Mode=OneWay}" IsOn="{x:Bind ViewModel.GameMode, Mode=TwoWay}" />
+                    <ToggleSwitch Header="{l:T Pt='Modo sono — reduz avisos e luzes para dormir com os fones', En='Sleep mode — reduces prompts and lights for sleeping with the earbuds'}" IsEnabled="{x:Bind ViewModel.SleepModeAvailable, Mode=OneWay}" IsOn="{x:Bind ViewModel.SleepMode, Mode=TwoWay}" />
+                    <ComboBox Width="260" Header="{l:T Pt='Desligar automaticamente fora do estojo sem uso', En='Auto power-off when out of the case and idle'}"
                               IsEnabled="{x:Bind ViewModel.AutoPowerOffAvailable, Mode=OneWay}"
                               ItemsSource="{x:Bind ViewModel.AutoPowerOffOptions}"
                               SelectedIndex="{x:Bind ViewModel.SelectedAutoPowerOffIndex, Mode=TwoWay}" />
@@ -26,53 +27,56 @@
 
             <Border Style="{StaticResource CardStyle}">
                 <StackPanel Spacing="10">
-                    <TextBlock Style="{StaticResource CardTitleStyle}" Text="Localizar fone" />
-                    <TextBlock Style="{StaticResource CaptionStyle}" Text="Toca bipes agudos só no lado escolhido, como o app oficial faz. Funciona quando o QCY Buds é a saída de áudio deste PC. Tire o outro fone do ouvido antes: o som é alto." />
+                    <TextBlock Style="{StaticResource CardTitleStyle}" Text="{l:T Pt='Localizar fone', En='Find earbud'}" />
+                    <TextBlock Style="{StaticResource CaptionStyle}" Text="{l:T Pt='Toca bipes agudos só no lado escolhido, como o app oficial faz. Funciona quando o QCY Buds é a saída de áudio deste PC. Tire o outro fone do ouvido antes: o som é alto.', En='Plays high-pitched beeps on the chosen side only, like the official app. Works when the QCY Buds are this PC’s audio output. Take the other earbud out first: it is loud.'}" />
                     <StackPanel Orientation="Horizontal" Spacing="8">
-                        <Button Content="Tocar no esquerdo" Command="{x:Bind ViewModel.FindLeftCommand}" />
-                        <Button Content="Tocar no direito" Command="{x:Bind ViewModel.FindRightCommand}" />
-                        <Button Content="Parar" Command="{x:Bind ViewModel.StopFindCommand}" />
+                        <Button Content="{l:T Pt='Tocar no esquerdo', En='Play on left'}" Command="{x:Bind ViewModel.FindLeftCommand}" />
+                        <Button Content="{l:T Pt='Tocar no direito', En='Play on right'}" Command="{x:Bind ViewModel.FindRightCommand}" />
+                        <Button Content="{l:T Pt='Parar', En='Stop'}" Command="{x:Bind ViewModel.StopFindCommand}" />
                     </StackPanel>
                 </StackPanel>
             </Border>
 
             <Border Style="{StaticResource CardStyle}">
                 <StackPanel Spacing="10">
-                    <TextBlock Style="{StaticResource CardTitleStyle}" Text="Nome do fone" />
+                    <TextBlock Style="{StaticResource CardTitleStyle}" Text="{l:T Pt='Nome do fone', En='Earbuds name'}" />
                     <StackPanel Orientation="Horizontal" Spacing="8">
                         <TextBox Width="300" MaxLength="24" PlaceholderText="QCY Buds" Text="{x:Bind ViewModel.NewDeviceName, Mode=TwoWay}" IsEnabled="{x:Bind ViewModel.RenameAvailable, Mode=OneWay}" />
-                        <Button Content="Renomear" Command="{x:Bind ViewModel.RenameCommand}" IsEnabled="{x:Bind ViewModel.RenameAvailable, Mode=OneWay}" />
+                        <Button Content="{l:T Pt='Renomear', En='Rename'}" Command="{x:Bind ViewModel.RenameCommand}" IsEnabled="{x:Bind ViewModel.RenameAvailable, Mode=OneWay}" />
                     </StackPanel>
-                    <TextBlock Style="{StaticResource CaptionStyle}" Text="Até 24 bytes em UTF-8. O Windows e o celular guardam o nome antigo até o fone ser pareado de novo." />
+                    <TextBlock Style="{StaticResource CaptionStyle}" Text="{l:T Pt='Até 24 bytes em UTF-8. O Windows e o celular guardam o nome antigo até o fone ser pareado de novo.', En='Up to 24 bytes in UTF-8. Windows and your phone keep the old name until the earbuds are paired again.'}" />
                 </StackPanel>
             </Border>
 
             <Border Style="{StaticResource CardStyle}">
                 <StackPanel Spacing="6">
-                    <TextBlock Style="{StaticResource CardTitleStyle}" Text="Comportamento do app" />
-                    <ToggleSwitch Header="Reconectar automaticamente quando o fone voltar" IsOn="{x:Bind ViewModel.AutoReconnect, Mode=TwoWay}" />
-                    <ToggleSwitch Header="Reaplicar meu perfil ao conectar (preset, modos, balanço e gestos escolhidos aqui)" IsOn="{x:Bind ViewModel.ReapplyOnConnect, Mode=TwoWay}" />
-                    <ToggleSwitch Header="Permitir recursos do catálogo que o fone não confirma por leitura" IsOn="{x:Bind ViewModel.AllowUnverifiedFeatures, Mode=TwoWay}" />
-                    <TextBlock Margin="0,-4,0,6" Style="{StaticResource CaptionStyle}" Text="Desligado, só aparecem controles cujo valor o fone devolveu nesta conexão. Ligado, recursos listados para o QCY Buds também ficam disponíveis, marcados como 'enviado sem confirmação'." />
-                    <ToggleSwitch Header="Iniciar com o Windows" IsOn="{x:Bind ViewModel.RunAtStartup, Mode=TwoWay}" />
-                    <ToggleSwitch Header="Ao iniciar com o Windows, ficar só na bandeja" IsOn="{x:Bind ViewModel.StartMinimized, Mode=TwoWay}" />
+                    <TextBlock Style="{StaticResource CardTitleStyle}" Text="{l:T Pt='Comportamento do app', En='App behavior'}" />
+                    <ToggleSwitch Header="{l:T Pt='Reconectar automaticamente quando o fone voltar', En='Reconnect automatically when the earbuds come back'}" IsOn="{x:Bind ViewModel.AutoReconnect, Mode=TwoWay}" />
+                    <ToggleSwitch Header="{l:T Pt='Reaplicar meu perfil ao conectar (preset, modos, balanço e gestos escolhidos aqui)', En='Reapply my profile on connect (preset, modes, balance and gestures chosen here)'}" IsOn="{x:Bind ViewModel.ReapplyOnConnect, Mode=TwoWay}" />
+                    <ToggleSwitch Header="{l:T Pt='Permitir recursos do catálogo que o fone não confirma por leitura', En='Allow catalog features the earbuds do not confirm by reading'}" IsOn="{x:Bind ViewModel.AllowUnverifiedFeatures, Mode=TwoWay}" />
+                    <TextBlock Margin="0,-4,0,6" Style="{StaticResource CaptionStyle}" Text="{l:T Pt='Desligado, só aparecem controles cujo valor o fone devolveu nesta conexão. Ligado, recursos listados para o QCY Buds também ficam disponíveis, marcados como “enviado sem confirmação”.', En='Off: only controls whose value the earbuds returned on this connection appear. On: features listed for the QCY Buds are also available, marked as “sent without confirmation”.'}" />
+                    <ComboBox Width="260" Header="Idioma · Language"
+                              ItemsSource="{x:Bind ViewModel.LanguageOptions}"
+                              SelectedIndex="{x:Bind ViewModel.LanguageIndex, Mode=TwoWay}" />
+                    <ToggleSwitch Header="{l:T Pt='Iniciar com o Windows', En='Start with Windows'}" IsOn="{x:Bind ViewModel.RunAtStartup, Mode=TwoWay}" />
+                    <ToggleSwitch Header="{l:T Pt='Ao iniciar com o Windows, ficar só na bandeja', En='When starting with Windows, stay in the tray'}" IsOn="{x:Bind ViewModel.StartMinimized, Mode=TwoWay}" />
                     <StackPanel Margin="0,8,0,0" Orientation="Horizontal" Spacing="8">
-                        <Button Content="Exportar preferências…" Click="Export_Click" />
-                        <Button Content="Importar preferências…" Click="Import_Click" />
+                        <Button Content="{l:T Pt='Exportar preferências…', En='Export preferences…'}" Click="Export_Click" />
+                        <Button Content="{l:T Pt='Importar preferências…', En='Import preferences…'}" Click="Import_Click" />
                     </StackPanel>
                     <TextBlock Style="{StaticResource CaptionStyle}" IsTextSelectionEnabled="True">
-                        <Run Text="Arquivo local: " /><Run Text="{x:Bind ViewModel.SettingsPath}" />
+                        <Run Text="{l:T Pt='Arquivo local: ', En='Local file: '}" /><Run Text="{x:Bind ViewModel.SettingsPath}" />
                     </TextBlock>
                 </StackPanel>
             </Border>
 
             <Border Style="{StaticResource CardStyle}" BorderBrush="#55F2B84B">
                 <StackPanel Spacing="10">
-                    <TextBlock Style="{StaticResource CardTitleStyle}" Text="Zona de cuidado" />
-                    <TextBlock Style="{StaticResource CaptionStyle}" Text="Estes comandos não têm leitura de confirmação e podem reiniciar o fone." />
+                    <TextBlock Style="{StaticResource CardTitleStyle}" Text="{l:T Pt='Zona de cuidado', En='Danger zone'}" />
+                    <TextBlock Style="{StaticResource CaptionStyle}" Text="{l:T Pt='Estes comandos não têm leitura de confirmação e podem reiniciar o fone.', En='These commands have no confirmation read and may restart the earbuds.'}" />
                     <StackPanel Orientation="Horizontal" Spacing="8">
-                        <Button Content="Restaurar configurações de fábrica…" Click="ResetDefaults_Click" IsEnabled="{x:Bind ViewModel.ResetAvailable, Mode=OneWay}" />
-                        <Button Content="Apagar registros de pareamento…" Click="ClearPairing_Click" IsEnabled="{x:Bind ViewModel.ResetAvailable, Mode=OneWay}" />
+                        <Button Content="{l:T Pt='Restaurar configurações de fábrica…', En='Restore factory settings…'}" Click="ResetDefaults_Click" IsEnabled="{x:Bind ViewModel.ResetAvailable, Mode=OneWay}" />
+                        <Button Content="{l:T Pt='Apagar registros de pareamento…', En='Clear pairing records…'}" Click="ClearPairing_Click" IsEnabled="{x:Bind ViewModel.ResetAvailable, Mode=OneWay}" />
                     </StackPanel>
                 </StackPanel>
             </Border>

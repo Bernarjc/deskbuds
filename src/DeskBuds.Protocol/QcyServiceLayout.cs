@@ -20,7 +20,7 @@ public sealed record QcyServiceLayout(
 {
     /// <summary>A001 · 1001/1002 — MeloBuds N70 e a maioria dos modelos atuais (validado pelo upstream).</summary>
     public static QcyServiceLayout Standard { get; } = new(
-        "A001 (padrão QCY)",
+        Loc.T("A001 (padrão QCY)", "A001 (QCY standard)"),
         QcyUuids.MainService,
         QcyUuids.Command,
         QcyUuids.Notification,

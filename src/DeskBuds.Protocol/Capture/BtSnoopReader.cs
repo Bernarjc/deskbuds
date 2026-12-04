@@ -50,13 +50,13 @@ public static class BtSnoopReader
     {
         if (file.Length < 16 || !file[..8].SequenceEqual(Magic))
         {
-            throw new InvalidDataException("O arquivo não é um log btsnoop (cabeçalho ausente).");
+            throw new InvalidDataException(Loc.T("O arquivo não é um log btsnoop (cabeçalho ausente).", "The file is not a btsnoop log (missing header)."));
         }
 
         var datalink = BinaryPrimitives.ReadUInt32BigEndian(file.Slice(12, 4));
         if (datalink is not (1001 or 1002))
         {
-            throw new InvalidDataException($"Tipo de enlace btsnoop {datalink} não suportado (esperado 1001 ou 1002).");
+            throw new InvalidDataException(Loc.T($"Tipo de enlace btsnoop {datalink} não suportado (esperado 1001 ou 1002).", $"Unsupported btsnoop link type {datalink} (expected 1001 or 1002)."));
         }
 
         var state = new ParserState();

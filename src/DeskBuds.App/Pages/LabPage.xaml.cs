@@ -44,14 +44,14 @@ public sealed partial class LabPage : Page
 
     private async void ExportTrace_Click(object sender, RoutedEventArgs e)
     {
-        var picker = new FileSavePicker { SuggestedFileName = $"deskbuds-protocolo-{DateTime.Now:yyyyMMdd-HHmm}" };
-        picker.FileTypeChoices.Add("Texto", [".txt"]);
+        var picker = new FileSavePicker { SuggestedFileName = Loc.T($"deskbuds-protocolo-{DateTime.Now:yyyyMMdd-HHmm}", $"deskbuds-protocol-{DateTime.Now:yyyyMMdd-HHmm}") };
+        picker.FileTypeChoices.Add(Loc.T("Texto", "Text"), [".txt"]);
         WinRT.Interop.InitializeWithWindow.Initialize(picker, WindowHandle);
         var file = await picker.PickSaveFileAsync();
         if (file is not null)
         {
             await FileIO.WriteTextAsync(file, ViewModel.ExportTrace());
-            ViewModel.ShowNotice("Registro exportado", file.Path, InfoBarSeverity.Success);
+            ViewModel.ShowNotice(Loc.T("Registro exportado", "Log exported"), file.Path, InfoBarSeverity.Success);
         }
     }
 

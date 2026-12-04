@@ -46,7 +46,7 @@ public static class QcyCommands
         var bytes = EncodeDeviceName(name);
         if (bytes.Length == 0)
         {
-            throw new ArgumentException("O nome não pode ficar vazio.", nameof(name));
+            throw new ArgumentException(Loc.T("O nome não pode ficar vazio.", "The name cannot be empty."), nameof(name));
         }
 
         return QcyPacket.Pack(QcyOpcodes.DeviceName, bytes);

@@ -58,6 +58,9 @@ public sealed class AppSettings
     public HotkeyBinding NextPresetHotkey { get; set; } = new(false, 0x0002 | 0x0001, 0x45); // Ctrl+Alt+E
     public bool StartMinimized { get; set; } = true;
 
+    /// <summary>Idioma da interface: auto (segue o Windows), pt ou en. Vale ao reiniciar o app.</summary>
+    public string Language { get; set; } = Loc.Automatic;
+
     // Pedido de avaliação na Store (uma vez só, depois de alguns dias de uso real)
     public int ConnectedDays { get; set; }
     public string? LastConnectedDay { get; set; }
@@ -193,7 +196,7 @@ public sealed class SettingsStore : IDisposable
 
     public static AppSettings Import(string json) =>
         Normalize(JsonSerializer.Deserialize<AppSettings>(json, SerializerOptions)
-            ?? throw new JsonException("Arquivo vazio."));
+            ?? throw new JsonException(Loc.T("Arquivo vazio.", "Empty file.")));
 
     public void Dispose()
     {
@@ -220,6 +223,7 @@ public sealed class SettingsStore : IDisposable
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .ToList();
         settings.KeyFunctions ??= [];
+        settings.Language = settings.Language is Loc.Portuguese or Loc.English ? settings.Language : Loc.Automatic;
         return settings;
     }
 

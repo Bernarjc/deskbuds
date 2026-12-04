@@ -3,6 +3,7 @@
     x:Class="DeskBuds.App.Pages.AboutPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:l="using:DeskBuds.App.Localization"
     Background="Transparent">
 
     <ScrollViewer Style="{StaticResource PageScrollStyle}">
@@ -11,14 +12,14 @@
                 <Image Width="72" Height="72" Source="/Assets/AppIcon.png" />
                 <StackPanel VerticalAlignment="Center">
                     <TextBlock Style="{StaticResource PageTitleStyle}" Text="DeskBuds" />
-                    <TextBlock Foreground="{StaticResource DeskMutedBrush}" Text="Controle para fones QCY · app independente, não oficial" />
+                    <TextBlock Foreground="{StaticResource DeskMutedBrush}" Text="{l:T Pt='Controle para fones QCY · app independente, não oficial', En='Controller for QCY earbuds · independent, unofficial app'}" />
                     <TextBlock Foreground="{StaticResource DeskMutedBrush}" Text="{x:Bind VersionText}" />
                 </StackPanel>
             </StackPanel>
 
             <Border Style="{StaticResource CardStyle}">
                 <StackPanel Spacing="6">
-                    <TextBlock Style="{StaticResource CardTitleStyle}" Text="Desenvolvedor" />
+                    <TextBlock Style="{StaticResource CardTitleStyle}" Text="{l:T Pt='Desenvolvedor', En='Developer'}" />
                     <TextBlock FontSize="18" FontWeight="SemiBold" Text="Bernardino JC" />
                     <HyperlinkButton Padding="0" Content="deskbuds.app@gmail.com" NavigateUri="mailto:deskbuds.app@gmail.com" />
                 </StackPanel>
@@ -30,7 +31,7 @@
                     <TextBlock TextWrapping="Wrap" Text="{x:Bind StoreText}" />
                     <StackPanel Orientation="Horizontal" Spacing="8">
                         <HyperlinkButton Padding="0" Content="{x:Bind StoreLinkText}" NavigateUri="ms-windows-store://pdp/?ProductId=9P6H5D128G67" />
-                        <HyperlinkButton Content="Avaliar o DeskBuds" NavigateUri="ms-windows-store://review/?ProductId=9P6H5D128G67" />
+                        <HyperlinkButton Content="{l:T Pt='Avaliar o DeskBuds', En='Rate DeskBuds'}" NavigateUri="ms-windows-store://review/?ProductId=9P6H5D128G67" />
                     </StackPanel>
                     <HyperlinkButton Padding="0" Content="apps.microsoft.com/detail/9P6H5D128G67" NavigateUri="https://apps.microsoft.com/detail/9P6H5D128G67" />
                 </StackPanel>
@@ -38,62 +39,62 @@
 
             <Border Style="{StaticResource CardStyle}">
                 <StackPanel Spacing="6">
-                    <TextBlock Style="{StaticResource CardTitleStyle}" Text="☕ Apoie o DeskBuds" />
-                    <TextBlock TextWrapping="Wrap" Text="O DeskBuds é gratuito e nenhum recurso depende de doação. Se ele foi útil, você pode apoiar o desenvolvimento, deixar uma estrela no GitHub ou enviar capturas de outros modelos." />
-                    <TextBlock Margin="0,4,0,0" FontWeight="SemiBold" Text="Pix (chave aleatória)" />
-                    <StackPanel Orientation="Horizontal" Spacing="8">
+                    <TextBlock Style="{StaticResource CardTitleStyle}" Text="{l:T Pt='☕ Apoie o DeskBuds', En='☕ Support DeskBuds'}" />
+                    <TextBlock TextWrapping="Wrap" Text="{l:T Pt='O DeskBuds é gratuito e nenhum recurso depende de doação. Se ele foi útil, você pode apoiar o desenvolvimento, deixar uma estrela no GitHub ou enviar capturas de outros modelos.', En='DeskBuds is free and no feature depends on donations. If it helped you, leave a star on GitHub, rate it on the Store or send captures from other models.'}" />
+                    <TextBlock Margin="0,4,0,0" FontWeight="SemiBold" Text="Pix (chave aleatória)" Visibility="{x:Bind PixVisibility}" />
+                    <StackPanel Orientation="Horizontal" Spacing="8" Visibility="{x:Bind PixVisibility}">
                         <TextBlock VerticalAlignment="Center" Style="{StaticResource MonoStyle}" FontSize="14" Text="{x:Bind PixKey}" />
-                        <Button Click="CopyPix_Click" ToolTipService.ToolTip="Copiar a chave Pix">
+                        <Button Click="CopyPix_Click" ToolTipService.ToolTip="{l:T Pt='Copiar a chave Pix', En='Copy the Pix key'}">
                             <StackPanel Orientation="Horizontal" Spacing="6">
                                 <FontIcon Glyph="&#xE8C8;" FontSize="13" />
-                                <TextBlock x:Name="CopyPixLabel" Text="Copiar" />
+                                <TextBlock x:Name="CopyPixLabel" Text="{l:T Pt='Copiar', En='Copy'}" />
                             </StackPanel>
                         </Button>
                     </StackPanel>
-                    <TextBlock Style="{StaticResource CaptionStyle}" TextWrapping="Wrap" Text="No app do seu banco: Pix › Pagar › Chave Pix, cole a chave e escolha o valor." />
+                    <TextBlock Style="{StaticResource CaptionStyle}" TextWrapping="Wrap" Text="No app do seu banco: Pix › Pagar › Chave Pix, cole a chave e escolha o valor." Visibility="{x:Bind PixVisibility}" />
                 </StackPanel>
             </Border>
 
             <Border Style="{StaticResource CardStyle}">
                 <StackPanel Spacing="10">
-                    <TextBlock Style="{StaticResource CardTitleStyle}" Text="Compatibilidade" />
+                    <TextBlock Style="{StaticResource CardTitleStyle}" Text="{l:T Pt='Compatibilidade', En='Compatibility'}" />
 
                     <StackPanel Spacing="2">
-                        <TextBlock FontWeight="SemiBold" Foreground="{StaticResource DeskAccentBrush}" Text="✔ Testado e suportado" />
-                        <TextBlock TextWrapping="Wrap" Text="QCY Buds — ID do produto 6518, firmware V0.2.0.5. Protocolo RCSP da Jieli no serviço BLE A002 (periférico &quot;QCY Buds-APP&quot;). Verificado em hardware real com captura do app oficial: bateria, presets de EQ, gestos, modo jogo, desligamento automático e localizar fone." />
+                        <TextBlock FontWeight="SemiBold" Foreground="{StaticResource DeskAccentBrush}" Text="{l:T Pt='✔ Testado e suportado', En='✔ Tested and supported'}" />
+                        <TextBlock TextWrapping="Wrap" Text="{l:T Pt='QCY Buds — ID do produto 6518, firmware V0.2.0.5. Protocolo RCSP da Jieli no serviço BLE A002 (periférico &quot;QCY Buds-APP&quot;). Verificado em hardware real com captura do app oficial: bateria, presets de EQ, gestos, modo jogo, desligamento automático e localizar fone.', En='QCY Buds — product ID 6518, firmware V0.2.0.5. Jieli RCSP protocol on BLE service A002 (peripheral &quot;QCY Buds-APP&quot;). Verified on real hardware with a capture of the official app: battery, EQ presets, gestures, game mode, auto power-off and find earbud.'}" />
                     </StackPanel>
 
                     <StackPanel Spacing="2">
-                        <TextBlock FontWeight="SemiBold" Foreground="{StaticResource DeskWarningBrush}" Text="◐ Provavelmente compatíveis (não testados aqui)" />
-                        <TextBlock TextWrapping="Wrap" Text="• Outros fones QCY com o protocolo QCY padrão (serviço A001, moldura FF), como a linha MeloBuds N70, validada pelo projeto original. O app detecta os recursos que cada fone confirma e deixa o resto desligado." />
-                        <TextBlock TextWrapping="Wrap" Text="• Outros modelos QCY com chip Jieli que, como o QCY Buds, expõem o serviço A002 e o túnel de comandos QCY." />
+                        <TextBlock FontWeight="SemiBold" Foreground="{StaticResource DeskWarningBrush}" Text="{l:T Pt='◐ Provavelmente compatíveis (não testados aqui)', En='◐ Likely compatible (not tested here)'}" />
+                        <TextBlock TextWrapping="Wrap" Text="{l:T Pt='• Outros fones QCY com o protocolo QCY padrão (serviço A001, moldura FF), como a linha MeloBuds N70, validada pelo projeto original. O app detecta os recursos que cada fone confirma e deixa o resto desligado.', En='• Other QCY earbuds with the standard QCY protocol (service A001, FF framing), such as the MeloBuds N70 line, validated by the original project. The app detects the features each model confirms and leaves the rest off.'}" />
+                        <TextBlock TextWrapping="Wrap" Text="{l:T Pt='• Outros modelos QCY com chip Jieli que, como o QCY Buds, expõem o serviço A002 e o túnel de comandos QCY.', En='• Other QCY models with a Jieli chip that, like the QCY Buds, expose service A002 and the QCY command tunnel.'}" />
                     </StackPanel>
 
                     <StackPanel Spacing="2">
-                        <TextBlock FontWeight="SemiBold" Foreground="{StaticResource DeskMutedBrush}" Text="○ Outras marcas" />
-                        <TextBlock TextWrapping="Wrap" Text="Muitos fones de outras marcas usam chips Jieli com a mesma base do protocolo RCSP (moldura FE DC BA … EF). Mesmo assim, os ajustes (EQ, gestos, modos) são personalizados por cada fabricante. Por isso o DeskBuds hoje só conecta automaticamente a fones que se anunciam como QCY. Para outra marca, o caminho é o mesmo usado aqui: capturar o app oficial e mapear os comandos no Laboratório antes de habilitar qualquer controle." />
+                        <TextBlock FontWeight="SemiBold" Foreground="{StaticResource DeskMutedBrush}" Text="{l:T Pt='○ Outras marcas', En='○ Other brands'}" />
+                        <TextBlock TextWrapping="Wrap" Text="{l:T Pt='Muitos fones de outras marcas usam chips Jieli com a mesma base do protocolo RCSP (moldura FE DC BA … EF). Mesmo assim, os ajustes (EQ, gestos, modos) são personalizados por cada fabricante. Por isso o DeskBuds hoje só conecta automaticamente a fones que se anunciam como QCY. Para outra marca, o caminho é o mesmo usado aqui: capturar o app oficial e mapear os comandos no Laboratório antes de habilitar qualquer controle.', En='Many earbuds from other brands use Jieli chips with the same RCSP protocol base (FE DC BA … EF framing). Even so, settings (EQ, gestures, modes) are customized by each manufacturer. That is why DeskBuds currently only auto-connects to earbuds that advertise as QCY. For another brand the path is the same used here: capture the official app and map the commands in the Lab before enabling any control.'}" />
                     </StackPanel>
 
-                    <TextBlock Style="{StaticResource CaptionStyle}" TextWrapping="Wrap" Text="Testou outro modelo? Envie o registro do Laboratório (ele não contém endereços Bluetooth) para o e-mail acima." />
+                    <TextBlock Style="{StaticResource CaptionStyle}" TextWrapping="Wrap" Text="{l:T Pt='Testou outro modelo? Envie o registro do Laboratório (ele não contém endereços Bluetooth) para o e-mail acima.', En='Tried another model? Send the Lab log (it contains no Bluetooth addresses) to the email above.'}" />
                 </StackPanel>
             </Border>
 
             <Border Style="{StaticResource CardStyle}">
                 <StackPanel Spacing="8">
-                    <TextBlock Style="{StaticResource CardTitleStyle}" Text="Princípios" />
-                    <TextBlock TextWrapping="Wrap" Text="• Nada de conta, nuvem, telemetria ou anúncios. Tudo acontece entre o PC e o fone." />
-                    <TextBlock TextWrapping="Wrap" Text="• Um controle só fica ativo quando o fone responde ao recurso. Uma mudança só é dada como aplicada quando o fone devolve o valor pedido." />
-                    <TextBlock TextWrapping="Wrap" Text="• Atualização de firmware está fora do escopo, de propósito." />
-                    <TextBlock TextWrapping="Wrap" Text="• Endereços Bluetooth ficam só no seu PC e são ocultados nos registros." />
+                    <TextBlock Style="{StaticResource CardTitleStyle}" Text="{l:T Pt='Princípios', En='Principles'}" />
+                    <TextBlock TextWrapping="Wrap" Text="{l:T Pt='• Nada de conta, nuvem, telemetria ou anúncios. Tudo acontece entre o PC e o fone.', En='• No account, cloud, telemetry or ads. Everything happens between the PC and the earbuds.'}" />
+                    <TextBlock TextWrapping="Wrap" Text="{l:T Pt='• Um controle só fica ativo quando o fone responde ao recurso. Uma mudança só é dada como aplicada quando o fone devolve o valor pedido.', En='• A control is only active when the earbuds answer for that feature. A change only counts as applied when the earbuds return the requested value.'}" />
+                    <TextBlock TextWrapping="Wrap" Text="{l:T Pt='• Atualização de firmware está fora do escopo, de propósito.', En='• Firmware updates are out of scope, on purpose.'}" />
+                    <TextBlock TextWrapping="Wrap" Text="{l:T Pt='• Endereços Bluetooth ficam só no seu PC e são ocultados nos registros.', En='• Bluetooth addresses stay on your PC and are hidden in logs.'}" />
                 </StackPanel>
             </Border>
 
             <Border Style="{StaticResource CardStyle}">
                 <StackPanel Spacing="8">
-                    <TextBlock Style="{StaticResource CardTitleStyle}" Text="Créditos e licença" />
-                    <TextBlock TextWrapping="Wrap" Text="Projeto independente, licença MIT. Derivado do OpenQCY Desktop de GiorgioRafael (MIT). Protocolo e catálogo de produtos documentados publicamente pelo projeto Quicky (hui1601) e pelo OpenQCY de HttpKiwi." />
-                    <TextBlock TextWrapping="Wrap" Style="{StaticResource CaptionStyle}" Text="App independente e não oficial. Não é afiliado, patrocinado, endossado nem suportado pela QCY ou pela Dongguan Hele Electronics Co., Ltd. &quot;QCY&quot; e &quot;QCY Buds&quot; são marcas de seus respectivos donos e aparecem só para indicar compatibilidade. Nenhum código, imagem ou firmware da QCY faz parte deste app." />
-                    <TextBlock TextWrapping="Wrap" Style="{StaticResource CaptionStyle}" Text="Sem garantia: fornecido &quot;como está&quot;, sob a licença MIT. Use por sua conta e risco." />
+                    <TextBlock Style="{StaticResource CardTitleStyle}" Text="{l:T Pt='Créditos e licença', En='Credits and license'}" />
+                    <TextBlock TextWrapping="Wrap" Text="{l:T Pt='Projeto independente, licença MIT. Derivado do OpenQCY Desktop de GiorgioRafael (MIT). Protocolo e catálogo de produtos documentados publicamente pelo projeto Quicky (hui1601) e pelo OpenQCY de HttpKiwi.', En='Independent project, MIT license. Based on OpenQCY Desktop by GiorgioRafael (MIT). Protocol and product catalog publicly documented by the Quicky project (hui1601) and HttpKiwi’s OpenQCY.'}" />
+                    <TextBlock TextWrapping="Wrap" Style="{StaticResource CaptionStyle}" Text="{l:T Pt='App independente e não oficial. Não é afiliado, patrocinado, endossado nem suportado pela QCY ou pela Dongguan Hele Electronics Co., Ltd. &quot;QCY&quot; e &quot;QCY Buds&quot; são marcas de seus respectivos donos e aparecem só para indicar compatibilidade. Nenhum código, imagem ou firmware da QCY faz parte deste app.', En='Independent, unofficial app. Not affiliated with, sponsored, endorsed or supported by QCY or Dongguan Hele Electronics Co., Ltd. &quot;QCY&quot; and &quot;QCY Buds&quot; are trademarks of their respective owners and appear only to indicate compatibility. No QCY code, image or firmware is part of this app.'}" />
+                    <TextBlock TextWrapping="Wrap" Style="{StaticResource CaptionStyle}" Text="{l:T Pt='Sem garantia: fornecido &quot;como está&quot;, sob a licença MIT. Use por sua conta e risco.', En='No warranty: provided &quot;as is&quot; under the MIT license. Use at your own risk.'}" />
                     <StackPanel Orientation="Horizontal" Spacing="8">
                         <HyperlinkButton Content="OpenQCY Desktop" NavigateUri="https://github.com/GiorgioRafael/OpenQCY-Desktop" />
                         <HyperlinkButton Content="Quicky" NavigateUri="https://github.com/hui1601/Quicky" />

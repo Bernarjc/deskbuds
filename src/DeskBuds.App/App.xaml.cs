@@ -17,11 +17,31 @@ public partial class App : Application
         UnhandledException += (_, args) =>
         {
             args.Handled = true;
-            ViewModel.ShowNotice("Erro inesperado", args.Exception.Message, Microsoft.UI.Xaml.Controls.InfoBarSeverity.Error);
+            ViewModel.ShowNotice(Loc.T("Erro inesperado", "Unexpected error"), args.Exception.Message, Microsoft.UI.Xaml.Controls.InfoBarSeverity.Error);
         };
     }
 
-    public static MainViewModel ViewModel { get; } = new();
+    public static MainViewModel ViewModel { get; } = CreateViewModel();
+
+    /// <summary>O idioma precisa estar definido antes de qualquer texto da interface ser criado.</summary>
+    private static MainViewModel CreateViewModel()
+    {
+        using (var store = new DeskBuds.Core.SettingsStore())
+        {
+            Loc.Use(store.Load().Language);
+        }
+
+        // Textos do próprio WinUI (ex.: "Ativado/Desativado" das chaves) seguem o mesmo idioma.
+        try
+        {
+            Microsoft.Windows.Globalization.ApplicationLanguages.PrimaryLanguageOverride = Loc.IsEnglish ? "en-US" : "pt-BR";
+        }
+        catch (Exception exception) when (exception is System.Runtime.InteropServices.COMException or InvalidOperationException)
+        {
+        }
+
+        return new MainViewModel();
+    }
     public static MainWindow MainWindow { get; private set; } = null!;
     public static bool IsExiting { get; private set; }
 

@@ -18,9 +18,9 @@ public sealed partial class DevicePage : Page
     private async void ResetDefaults_Click(object sender, RoutedEventArgs e)
     {
         if (await Confirm(
-                "Restaurar configurações de fábrica?",
-                "EQ, gestos e modos voltam ao padrão da QCY. Os pareamentos continuam. O fone pode reiniciar.",
-                "Restaurar"))
+                Loc.T("Restaurar configurações de fábrica?", "Restore factory settings?"),
+                Loc.T("EQ, gestos e modos voltam ao padrão da QCY. Os pareamentos continuam. O fone pode reiniciar.", "EQ, gestures and modes return to QCY defaults. Pairings are kept. The earbuds may restart."),
+                Loc.T("Restaurar", "Restore")))
         {
             ViewModel.ResetDefaults();
         }
@@ -29,9 +29,9 @@ public sealed partial class DevicePage : Page
     private async void ClearPairing_Click(object sender, RoutedEventArgs e)
     {
         if (await Confirm(
-                "Apagar todos os pareamentos?",
-                "O fone esquece este PC, o celular e qualquer outro aparelho. Você precisará parear tudo de novo, inclusive o áudio no Windows.",
-                "Apagar pareamentos"))
+                Loc.T("Apagar todos os pareamentos?", "Clear all pairings?"),
+                Loc.T("O fone esquece este PC, o celular e qualquer outro aparelho. Você precisará parear tudo de novo, inclusive o áudio no Windows.", "The earbuds forget this PC, your phone and any other device. You will need to pair everything again, including audio on Windows."),
+                Loc.T("Apagar pareamentos", "Clear pairings")))
         {
             ViewModel.ClearPairing();
         }
@@ -45,7 +45,7 @@ public sealed partial class DevicePage : Page
             Title = title,
             Content = new TextBlock { Text = message, TextWrapping = TextWrapping.Wrap },
             PrimaryButtonText = action,
-            CloseButtonText = "Cancelar",
+            CloseButtonText = Loc.T("Cancelar", "Cancel"),
             DefaultButton = ContentDialogButton.Close,
         };
         return await dialog.ShowAsync() == ContentDialogResult.Primary;
@@ -53,14 +53,14 @@ public sealed partial class DevicePage : Page
 
     private async void Export_Click(object sender, RoutedEventArgs e)
     {
-        var picker = new FileSavePicker { SuggestedFileName = "deskbuds-preferencias" };
+        var picker = new FileSavePicker { SuggestedFileName = Loc.T("deskbuds-preferencias", "deskbuds-preferences") };
         picker.FileTypeChoices.Add("JSON", [".json"]);
         WinRT.Interop.InitializeWithWindow.Initialize(picker, WinRT.Interop.WindowNative.GetWindowHandle(App.MainWindow));
         var file = await picker.PickSaveFileAsync();
         if (file is not null)
         {
             await FileIO.WriteTextAsync(file, ViewModel.ExportSettings());
-            ViewModel.ShowNotice("Preferências exportadas", file.Path, InfoBarSeverity.Success);
+            ViewModel.ShowNotice(Loc.T("Preferências exportadas", "Preferences exported"), file.Path, InfoBarSeverity.Success);
         }
     }
 
@@ -81,7 +81,7 @@ public sealed partial class DevicePage : Page
         }
         catch (Exception exception)
         {
-            ViewModel.ShowNotice("Importação falhou", exception.Message, InfoBarSeverity.Error);
+            ViewModel.ShowNotice(Loc.T("Importação falhou", "Import failed"), exception.Message, InfoBarSeverity.Error);
         }
     }
 }

@@ -7,6 +7,33 @@ using DeskBuds.Protocol.Capture;
 namespace DeskBuds.Tests;
 
 [TestClass]
+public sealed class LocTests
+{
+    [TestMethod]
+    [DataRow(null, "pt-BR", "pt")]
+    [DataRow("auto", "pt-PT", "pt")]
+    [DataRow("auto", "en-US", "en")]
+    [DataRow("auto", "es-ES", "en")]
+    [DataRow("pt", "en-US", "pt")]
+    [DataRow("en", "pt-BR", "en")]
+    [DataRow("xx", "pt-BR", "pt")]
+    public void FollowsWindowsUnlessChosen(string? setting, string windows, string expected) =>
+        Assert.AreEqual(expected, Loc.Resolve(setting, new System.Globalization.CultureInfo(windows)));
+
+    [TestMethod]
+    public void UnknownLanguageSettingFallsBackToAutomatic()
+    {
+        var path = Path.Combine(Path.GetTempPath(), $"deskbuds-{Guid.NewGuid():N}", "settings.json");
+        using (var store = new SettingsStore(path, TimeSpan.FromMilliseconds(10)))
+        {
+            store.WriteNow(new AppSettings { Language = "klingon" });
+        }
+
+        Assert.AreEqual(Loc.Automatic, new SettingsStore(path).Load().Language);
+    }
+}
+
+[TestClass]
 public sealed class RatingPromptTests
 {
     [TestMethod]

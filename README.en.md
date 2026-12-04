@@ -37,7 +37,8 @@ From the terminal: `winget install --source msstore 9P6H5D128G67`.
 Requirements: Windows 10 (version 2004 or newer) or Windows 11, 64-bit (x64 or ARM64), with Bluetooth.
 
 > [!NOTE]
-> The app's interface is in Portuguese for now. Translations are welcome — open an issue.
+> The interface is available in English and Portuguese. It follows the Windows language and can be
+> changed in *Device › Language*. Want another language? Open an issue.
 
 <details>
 <summary><b>Portable version (ZIP, no install)</b></summary>

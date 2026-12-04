@@ -48,7 +48,7 @@ public sealed class QcyDeviceClient : IQcyDeviceClient
             HasCommandChannel = present && (_layout.Verified || allowUnverifiedLayout),
         };
 
-        _assembler.Discarded += bytes => Trace(TraceDirection.Error, _layout.Notification, bytes, "bytes fora de quadro descartados");
+        _assembler.Discarded += bytes => Trace(TraceDirection.Error, _layout.Notification, bytes, Loc.T("bytes fora de quadro descartados", "out-of-frame bytes discarded"));
         _connection.ValueChanged += Connection_ValueChanged;
         _connection.Disconnected += Connection_Disconnected;
     }
@@ -92,19 +92,19 @@ public sealed class QcyDeviceClient : IQcyDeviceClient
     private async Task InitializeAsync(CancellationToken cancellationToken)
     {
         var characteristics = _connection.Characteristics;
-        Trace(TraceDirection.Info, _layout.Service, [], $"serviço {_layout.Name}{(_layout.Verified ? string.Empty : " · protocolo ainda não verificado neste layout")}");
+        Trace(TraceDirection.Info, _layout.Service, [], Loc.T("serviço ", "service ") + _layout.Name + (_layout.Verified ? string.Empty : Loc.T(" · protocolo ainda não verificado neste layout", " · protocol not yet verified on this layout")));
         if (State.CommandChannelPresent)
         {
             // Inscrever-se é inofensivo e permite observar o que o fone envia por conta própria.
             await _connection.SubscribeAsync(_layout.Notification, cancellationToken);
             if (!State.HasCommandChannel)
             {
-                Trace(TraceDirection.Info, _layout.Command, [], "consultas automáticas desligadas até o protocolo deste layout ser confirmado");
+                Trace(TraceDirection.Info, _layout.Command, [], Loc.T("consultas automáticas desligadas até o protocolo deste layout ser confirmado", "automatic queries off until this layout's protocol is confirmed"));
             }
         }
         else
         {
-            Trace(TraceDirection.Info, null, [], "canal de comandos ausente: só características diretas");
+            Trace(TraceDirection.Info, null, [], Loc.T("canal de comandos ausente: só características diretas", "no command channel: direct characteristics only"));
         }
 
         if (characteristics.Any(info => info.Uuid == QcyUuids.Battery && info.CanNotify))
@@ -115,13 +115,13 @@ public sealed class QcyDeviceClient : IQcyDeviceClient
             }
             catch (Exception exception) when (exception is not OperationCanceledException)
             {
-                Trace(TraceDirection.Error, QcyUuids.Battery, [], $"inscrição falhou: {exception.Message}");
+                Trace(TraceDirection.Error, QcyUuids.Battery, [], Loc.T($"inscrição falhou: {exception.Message}", $"subscription failed: {exception.Message}"));
             }
         }
 
         if (!State.CommandChannelPresent && !characteristics.Any(info => info.CanRead))
         {
-            throw new NotSupportedException("O serviço A001 deste fone não expõe nenhum canal QCY utilizável.");
+            throw new NotSupportedException(Loc.T("O serviço A001 deste fone não expõe nenhum canal QCY utilizável.", "This model's A001 service exposes no usable QCY channel."));
         }
 
         await RefreshAsync(cancellationToken);
@@ -209,7 +209,7 @@ public sealed class QcyDeviceClient : IQcyDeviceClient
             QcyOpcodes.GameMode,
             QcyCommands.SetGameMode(enabled),
             response => QcyCommands.ParseToggle(response) == enabled,
-            enabled ? "modo jogo ligado" : "modo jogo desligado",
+            enabled ? Loc.T("modo jogo ligado", "game mode on") : Loc.T("modo jogo desligado", "game mode off"),
             cancellationToken);
 
     public Task<WriteOutcome> SetSleepModeAsync(bool enabled, CancellationToken cancellationToken = default) =>
@@ -218,7 +218,7 @@ public sealed class QcyDeviceClient : IQcyDeviceClient
             QcyOpcodes.SleepMode,
             QcyCommands.SetSleepMode(enabled),
             response => QcyCommands.ParseToggle(response) == enabled,
-            enabled ? "modo sono ligado" : "modo sono desligado",
+            enabled ? Loc.T("modo sono ligado", "sleep mode on") : Loc.T("modo sono desligado", "sleep mode off"),
             cancellationToken);
 
     /// <param name="minutes">null = nunca desligar.</param>
@@ -232,7 +232,7 @@ public sealed class QcyDeviceClient : IQcyDeviceClient
             QcyCommands.SetAutoPowerOff(value),
             response => QcyCommands.ParseAutoPowerOff(response) is ushort reported &&
                 (minutes is null ? QcyProductCatalog.IsAutoPowerOffNever(product, reported) : reported == value),
-            minutes is null ? "desligamento automático: nunca" : $"desligamento automático: {minutes} min",
+            minutes is null ? Loc.T("desligamento automático: nunca", "auto power-off: never") : Loc.T($"desligamento automático: {minutes} min", $"auto power-off: {minutes} min"),
             cancellationToken);
     }
 
@@ -244,7 +244,7 @@ public sealed class QcyDeviceClient : IQcyDeviceClient
             QcyOpcodes.SoundBalance,
             QcyCommands.SetSoundBalance(clamped),
             response => QcyCommands.ParseSoundBalance(response) == clamped,
-            $"balanço {clamped}",
+            Loc.T($"balanço {clamped}", $"balance {clamped}"),
             cancellationToken);
     }
 
@@ -257,7 +257,7 @@ public sealed class QcyDeviceClient : IQcyDeviceClient
             QcyOpcodes.ToneVolume,
             QcyPacket.Pack(QcyOpcodes.ToneVolume, [value]),
             response => response.Length >= 1 && response[0] == value,
-            $"volume dos avisos {value}/{maximum}",
+            Loc.T($"volume dos avisos {value}/{maximum}", $"prompt volume {value}/{maximum}"),
             cancellationToken);
     }
 
@@ -269,7 +269,7 @@ public sealed class QcyDeviceClient : IQcyDeviceClient
             QcyOpcodes.DeviceName,
             QcyCommands.SetDeviceName(name),
             response => QcyCommands.ParseDeviceName(response) == expected,
-            $"nome \"{expected}\"",
+            Loc.T($"nome \"{expected}\"", $"name \"{expected}\""),
             cancellationToken);
     }
 
@@ -278,7 +278,7 @@ public sealed class QcyDeviceClient : IQcyDeviceClient
     {
         if (!State.CanSelectEqualizerPreset)
         {
-            throw new NotSupportedException("Este firmware não expõe a característica de EQ 000B.");
+            throw new NotSupportedException(Loc.T("Este firmware não expõe a característica de EQ 000B.", "This firmware does not expose the 000B EQ characteristic."));
         }
 
         await WriteCharacteristicAsync(QcyUuids.Equalizer, QcyCommands.SelectEqualizerPreset(presetIndex), cancellationToken);
@@ -289,7 +289,7 @@ public sealed class QcyDeviceClient : IQcyDeviceClient
             true => WriteOutcome.Confirmed,
             null => WriteOutcome.SentUnconfirmed,
             false => throw new DeviceRejectedException(
-                $"O fone informou o preset {State.EqualizerPreset?.ToString() ?? "?"}, mas o app pediu {presetIndex}."),
+                Loc.T($"O fone informou o preset {State.EqualizerPreset?.ToString() ?? "?"}, mas o app pediu {presetIndex}.", $"The earbuds reported preset {State.EqualizerPreset?.ToString() ?? "?"}, but the app asked for {presetIndex}.")),
         };
     }
 
@@ -299,7 +299,7 @@ public sealed class QcyDeviceClient : IQcyDeviceClient
         var state = State;
         if (!state.CanWriteCustomEqualizer || state.EqualizerCurve is null)
         {
-            throw new NotSupportedException("Nenhum caminho de gravação de EQ personalizado foi detectado neste firmware.");
+            throw new NotSupportedException(Loc.T("Nenhum caminho de gravação de EQ personalizado foi detectado neste firmware.", "No custom EQ write path was detected on this firmware."));
         }
 
         var spec = state.Product.Equalizer;
@@ -315,7 +315,7 @@ public sealed class QcyDeviceClient : IQcyDeviceClient
             {
                 true => WriteOutcome.Confirmed,
                 null => WriteOutcome.SentUnconfirmed,
-                false => throw new DeviceRejectedException("O fone devolveu uma curva diferente da enviada."),
+                false => throw new DeviceRejectedException(Loc.T("O fone devolveu uma curva diferente da enviada.", "The earbuds returned a different curve from the one sent.")),
             };
         }
 
@@ -325,7 +325,7 @@ public sealed class QcyDeviceClient : IQcyDeviceClient
             opcode,
             curve.ToCommandFrame(),
             response => QcyEqualizerCurve.Parse(response, curve.Bands.Count, curve.Format)?.GainsMatch(curve.Gains) == true,
-            "curva personalizada",
+            Loc.T("curva personalizada", "custom curve"),
             cancellationToken);
     }
 
@@ -335,13 +335,13 @@ public sealed class QcyDeviceClient : IQcyDeviceClient
         var current = State.KeyFunctions;
         if (current.Count == 0 || !State.Characteristics.Contains(QcyUuids.KeyFunctions))
         {
-            throw new NotSupportedException("O mapa de gestos (000D) não foi lido nesta conexão.");
+            throw new NotSupportedException(Loc.T("O mapa de gestos (000D) não foi lido nesta conexão.", "The gesture map (000D) was not read on this connection."));
         }
 
         var unknown = changes.Keys.Where(key => !current.ContainsKey(key)).ToArray();
         if (unknown.Length > 0)
         {
-            throw new ArgumentException($"O fone não informou as teclas {string.Join(", ", unknown.Select(key => $"0x{key:X2}"))}.");
+            throw new ArgumentException(Loc.T("O fone não informou as teclas ", "The earbuds did not report keys ") + string.Join(", ", unknown.Select(key => $"0x{key:X2}")) + ".");
         }
 
         await WriteCharacteristicAsync(QcyUuids.KeyFunctions, QcyKeyFunctions.Encode(current, changes), cancellationToken);
@@ -356,7 +356,7 @@ public sealed class QcyDeviceClient : IQcyDeviceClient
         {
             if (!read.TryGetValue(pair.Key, out var value) || value != pair.Value)
             {
-                throw new DeviceRejectedException($"A tecla 0x{pair.Key:X2} ficou com outra função após a gravação.");
+                throw new DeviceRejectedException(Loc.T($"A tecla 0x{pair.Key:X2} ficou com outra função após a gravação.", $"Key 0x{pair.Key:X2} has a different function after writing."));
             }
         }
 
@@ -382,12 +382,12 @@ public sealed class QcyDeviceClient : IQcyDeviceClient
     {
         if (!QcyPacket.IsWellFormed(frame))
         {
-            throw new ArgumentException("O quadro não segue o formato FF <tam> <opcode> <len> <params>.", nameof(frame));
+            throw new ArgumentException(Loc.T("O quadro não segue o formato FF <tam> <opcode> <len> <params>.", "The frame does not follow the FF <size> <opcode> <len> <params> format."), nameof(frame));
         }
 
         if (!State.CommandChannelPresent)
         {
-            throw new NotSupportedException("Este fone não expõe um canal de comandos.");
+            throw new NotSupportedException(Loc.T("Este fone não expõe um canal de comandos.", "These earbuds do not expose a command channel."));
         }
 
         if (expectOpcode is byte opcode)
@@ -412,7 +412,7 @@ public sealed class QcyDeviceClient : IQcyDeviceClient
     public async Task<byte[]> ReadCharacteristicAsync(Guid uuid, CancellationToken cancellationToken = default)
     {
         var value = await _connection.ReadAsync(uuid, cancellationToken);
-        Trace(TraceDirection.Rx, uuid, value, "leitura direta");
+        Trace(TraceDirection.Rx, uuid, value, Loc.T("leitura direta", "direct read"));
         return value;
     }
 
@@ -428,7 +428,7 @@ public sealed class QcyDeviceClient : IQcyDeviceClient
 
         _connection.ValueChanged -= Connection_ValueChanged;
         _connection.Disconnected -= Connection_Disconnected;
-        FailPending(new OperationCanceledException("Conexão encerrada."));
+        FailPending(new OperationCanceledException(Loc.T("Conexão encerrada.", "Connection closed.")));
         await _connection.DisposeAsync();
     }
 
@@ -445,7 +445,7 @@ public sealed class QcyDeviceClient : IQcyDeviceClient
 
         if (!State.HasCommandChannel)
         {
-            throw new NotSupportedException("O fone não expõe 000A nem o canal de comandos.");
+            throw new NotSupportedException(Loc.T("O fone não expõe 000A nem o canal de comandos.", "The earbuds expose neither 000A nor the command channel."));
         }
 
         await _commandLock.WaitAsync(cancellationToken);
@@ -470,7 +470,7 @@ public sealed class QcyDeviceClient : IQcyDeviceClient
         var status = State.Status(feature);
         if (status == FeatureStatus.Unavailable)
         {
-            throw new NotSupportedException($"Recurso indisponível nesta conexão ({description}).");
+            throw new NotSupportedException(Loc.T($"Recurso indisponível nesta conexão ({description}).", $"Feature unavailable on this connection ({description})."));
         }
 
         var response = await SendAndAwaitAsync(opcode, frame, _responseTimeout, cancellationToken);
@@ -483,16 +483,16 @@ public sealed class QcyDeviceClient : IQcyDeviceClient
         {
             if (status == FeatureStatus.Expected)
             {
-                Trace(TraceDirection.Info, _layout.Command, [], $"{description}: enviado sem leitura de confirmação");
+                Trace(TraceDirection.Info, _layout.Command, [], Loc.T($"{description}: enviado sem leitura de confirmação", $"{description}: sent without confirmation read"));
                 return WriteOutcome.SentUnconfirmed;
             }
 
-            throw new DeviceNotConfirmedException($"O fone não confirmou: {description}. A mudança não foi considerada aplicada.");
+            throw new DeviceNotConfirmedException(Loc.T($"O fone não confirmou: {description}. A mudança não foi considerada aplicada.", $"The earbuds did not confirm: {description}. The change was not considered applied."));
         }
 
         if (!matches(response))
         {
-            throw new DeviceRejectedException($"O fone respondeu {Convert.ToHexString(response)} em vez de {description}.");
+            throw new DeviceRejectedException(Loc.T($"O fone respondeu {Convert.ToHexString(response)} em vez de {description}.", $"The earbuds replied {Convert.ToHexString(response)} instead of {description}."));
         }
 
         return WriteOutcome.Confirmed;
@@ -578,12 +578,12 @@ public sealed class QcyDeviceClient : IQcyDeviceClient
         try
         {
             var value = await _connection.ReadAsync(characteristic, cancellationToken);
-            Trace(TraceDirection.Rx, characteristic, value, "leitura");
+            Trace(TraceDirection.Rx, characteristic, value, Loc.T("leitura", "read"));
             return value;
         }
         catch (Exception exception) when (exception is not OperationCanceledException)
         {
-            Trace(TraceDirection.Error, characteristic, [], $"leitura falhou: {exception.Message}");
+            Trace(TraceDirection.Error, characteristic, [], Loc.T($"leitura falhou: {exception.Message}", $"read failed: {exception.Message}"));
             return null;
         }
     }
@@ -593,7 +593,7 @@ public sealed class QcyDeviceClient : IQcyDeviceClient
         await _commandLock.WaitAsync(cancellationToken);
         try
         {
-            Trace(TraceDirection.Tx, uuid, value, "escrita direta");
+            Trace(TraceDirection.Tx, uuid, value, Loc.T("escrita direta", "direct write"));
             await _connection.WriteAsync(uuid, value, cancellationToken);
         }
         finally
@@ -612,7 +612,7 @@ public sealed class QcyDeviceClient : IQcyDeviceClient
         var response = await SendAndAwaitAsync(opcode, QcyCommands.Request(opcode), timeout, cancellationToken);
         if (response is null)
         {
-            Trace(TraceDirection.Info, _layout.Command, [], $"consulta {QcyOpcodes.Name(opcode)}: sem resposta");
+            Trace(TraceDirection.Info, _layout.Command, [], Loc.T($"consulta {QcyOpcodes.Name(opcode)}: sem resposta", $"query {QcyOpcodes.Name(opcode)}: no response"));
         }
 
         return response;
@@ -665,7 +665,7 @@ public sealed class QcyDeviceClient : IQcyDeviceClient
     {
         if (args.CharacteristicUuid == QcyUuids.Battery)
         {
-            Trace(TraceDirection.Rx, QcyUuids.Battery, args.Value, "notificação de bateria");
+            Trace(TraceDirection.Rx, QcyUuids.Battery, args.Value, Loc.T("notificação de bateria", "battery notification"));
             if (args.Value.Length >= 2)
             {
                 ApplyBattery(QcyBattery.Parse(args.Value));
@@ -676,14 +676,14 @@ public sealed class QcyDeviceClient : IQcyDeviceClient
 
         if (args.CharacteristicUuid != _layout.Notification)
         {
-            Trace(TraceDirection.Rx, args.CharacteristicUuid, args.Value, "notificação");
+            Trace(TraceDirection.Rx, args.CharacteristicUuid, args.Value, Loc.T("notificação", "notification"));
             return;
         }
 
         if (!_layout.Verified && (args.Value.Length == 0 || args.Value[0] != QcyPacket.StartOfFrame))
         {
             // Layout ainda não verificado: registra o que chegar, mesmo fora do formato esperado.
-            Trace(TraceDirection.Rx, _layout.Notification, args.Value, "notificação fora do formato FF (layout não verificado)");
+            Trace(TraceDirection.Rx, _layout.Notification, args.Value, Loc.T("notificação fora do formato FF (layout não verificado)", "notification outside the FF format (unverified layout)"));
         }
 
         foreach (var frame in _assembler.Append(args.Value))
@@ -711,7 +711,7 @@ public sealed class QcyDeviceClient : IQcyDeviceClient
     {
         _assembler.Reset();
         UpdateState(state => state with { IsConnected = false });
-        FailPending(new InvalidOperationException("O fone desconectou durante o comando."));
+        FailPending(new InvalidOperationException(Loc.T("O fone desconectou durante o comando.", "The earbuds disconnected during the command.")));
     }
 
     private void FailPending(Exception exception)

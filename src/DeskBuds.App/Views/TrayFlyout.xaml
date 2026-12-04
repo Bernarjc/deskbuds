@@ -3,6 +3,7 @@
     x:Class="DeskBuds.App.Views.TrayFlyout"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:l="using:DeskBuds.App.Localization"
     RequestedTheme="Dark">
 
     <Border Background="#FF151C24" CornerRadius="20">
@@ -20,10 +21,10 @@
                         <TextBlock Style="{StaticResource CaptionStyle}" Text="{x:Bind ViewModel.ConnectionText, Mode=OneWay}" />
                     </StackPanel>
                     <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6">
-                        <Button Style="{StaticResource RoundIconButtonStyle}" Width="34" Height="34" Click="Open_Click" ToolTipService.ToolTip="Abrir o DeskBuds">
+                        <Button Style="{StaticResource RoundIconButtonStyle}" Width="34" Height="34" Click="Open_Click" ToolTipService.ToolTip="{l:T Pt='Abrir o DeskBuds', En='Open DeskBuds'}">
                             <FontIcon Glyph="&#xE8A7;" FontSize="13" />
                         </Button>
-                        <Button Style="{StaticResource RoundIconButtonStyle}" Width="34" Height="34" Click="Exit_Click" ToolTipService.ToolTip="Sair do DeskBuds">
+                        <Button Style="{StaticResource RoundIconButtonStyle}" Width="34" Height="34" Click="Exit_Click" ToolTipService.ToolTip="{l:T Pt='Sair do DeskBuds', En='Quit DeskBuds'}">
                             <FontIcon Glyph="&#xE7E8;" FontSize="13" />
                         </Button>
                     </StackPanel>
@@ -37,21 +38,21 @@
                     </Grid.ColumnDefinitions>
                     <Border Style="{StaticResource TileStyle}">
                         <StackPanel Spacing="4">
-                            <TextBlock Style="{StaticResource CaptionStyle}" Text="Esquerdo" />
+                            <TextBlock Style="{StaticResource CaptionStyle}" Text="{l:T Pt='Esquerdo', En='Left'}" />
                             <TextBlock FontSize="17" FontWeight="SemiBold" Text="{x:Bind ViewModel.LeftBatteryText, Mode=OneWay}" />
                             <ProgressBar Value="{x:Bind ViewModel.LeftBattery, Mode=OneWay}" />
                         </StackPanel>
                     </Border>
                     <Border Grid.Column="1" Style="{StaticResource TileStyle}">
                         <StackPanel Spacing="4">
-                            <TextBlock Style="{StaticResource CaptionStyle}" Text="Direito" />
+                            <TextBlock Style="{StaticResource CaptionStyle}" Text="{l:T Pt='Direito', En='Right'}" />
                             <TextBlock FontSize="17" FontWeight="SemiBold" Text="{x:Bind ViewModel.RightBatteryText, Mode=OneWay}" />
                             <ProgressBar Value="{x:Bind ViewModel.RightBattery, Mode=OneWay}" />
                         </StackPanel>
                     </Border>
                     <Border Grid.Column="2" Style="{StaticResource TileStyle}">
                         <StackPanel Spacing="4">
-                            <TextBlock Style="{StaticResource CaptionStyle}" Text="Estojo" />
+                            <TextBlock Style="{StaticResource CaptionStyle}" Text="{l:T Pt='Estojo', En='Case'}" />
                             <TextBlock FontSize="17" FontWeight="SemiBold" Text="{x:Bind ViewModel.CaseBatteryText, Mode=OneWay}" />
                             <ProgressBar Value="{x:Bind ViewModel.CaseBattery, Mode=OneWay}" />
                         </StackPanel>
@@ -62,19 +63,19 @@
                 <Border Style="{StaticResource TileStyle}" Visibility="{x:Bind ViewModel.IsConnected, Mode=OneWay}">
                     <StackPanel Spacing="10">
                         <ComboBox
-                            Header="Equalizador"
+                            Header="{l:T Pt='Equalizador', En='Equalizer'}"
                             HorizontalAlignment="Stretch"
                             IsEnabled="{x:Bind ViewModel.PresetsAvailable, Mode=OneWay}"
                             ItemsSource="{x:Bind ViewModel.PresetNames}"
                             SelectedIndex="{x:Bind ViewModel.SelectedPresetIndex, Mode=TwoWay}" />
-                        <ToggleSwitch Header="Modo jogo (baixa latência)" IsEnabled="{x:Bind ViewModel.GameModeAvailable, Mode=OneWay}" IsOn="{x:Bind ViewModel.GameMode, Mode=TwoWay}" />
-                        <ToggleSwitch Header="Modo sono" IsEnabled="{x:Bind ViewModel.SleepModeAvailable, Mode=OneWay}" IsOn="{x:Bind ViewModel.SleepMode, Mode=TwoWay}" />
+                        <ToggleSwitch Header="{l:T Pt='Modo jogo (baixa latência)', En='Game mode (low latency)'}" IsEnabled="{x:Bind ViewModel.GameModeAvailable, Mode=OneWay}" IsOn="{x:Bind ViewModel.GameMode, Mode=TwoWay}" />
+                        <ToggleSwitch Header="{l:T Pt='Modo sono', En='Sleep mode'}" IsEnabled="{x:Bind ViewModel.SleepModeAvailable, Mode=OneWay}" IsOn="{x:Bind ViewModel.SleepMode, Mode=TwoWay}" />
                     </StackPanel>
                 </Border>
 
                 <StackPanel Spacing="8" Visibility="{x:Bind ViewModel.IsDisconnected, Mode=OneWay}">
                     <TextBlock Style="{StaticResource CaptionStyle}" Text="{x:Bind ViewModel.StatusMessage, Mode=OneWay}" />
-                    <Button HorizontalAlignment="Stretch" Command="{x:Bind ViewModel.ConnectCommand}" Style="{StaticResource AccentButtonStyle}" Content="Conectar ao fone" />
+                    <Button HorizontalAlignment="Stretch" Command="{x:Bind ViewModel.ConnectCommand}" Style="{StaticResource AccentButtonStyle}" Content="{l:T Pt='Conectar ao fone', En='Connect to earbuds'}" />
                 </StackPanel>
             </StackPanel>
         </ScrollViewer>

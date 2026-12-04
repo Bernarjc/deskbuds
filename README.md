@@ -34,6 +34,7 @@ Gratuito, instala com um clique, sem aviso de "Editor desconhecido" e se atualiz
 Também pelo terminal: `winget install --source msstore 9P6H5D128G67`.
 
 Requisitos: Windows 10 (versão 2004 ou mais nova) ou Windows 11, 64 bits (x64 ou ARM64), com Bluetooth.
+Interface em português e inglês: segue o idioma do Windows e pode ser trocada em *Dispositivo › Idioma*.
 
 <details>
 <summary><b>Versão portátil (ZIP, sem instalar)</b></summary>
@@ -111,7 +112,7 @@ src/DeskBuds.Core       preferências, automações, rótulos, curvas sugeridas
 src/DeskBuds.Bluetooth  GATT do Windows
 src/DeskBuds.App        WinUI 3 (Windows App SDK 2.3), bandeja H.NotifyIcon
 tools/DeskBuds.Probe    deskbuds-probe: scan, info, gatt, escutar, query, btsnoop
-tests/DeskBuds.Tests    70 testes, incluindo bytes reais da captura do QCY Buds
+tests/DeskBuds.Tests    78 testes, incluindo bytes reais da captura do QCY Buds
 ```
 
 ## Compilar e executar

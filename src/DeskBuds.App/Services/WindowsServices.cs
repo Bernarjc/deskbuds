@@ -84,15 +84,15 @@ public sealed class WindowsStartupService
             {
                 StartupTaskState.Enabled or StartupTaskState.EnabledByPolicy => true,
                 StartupTaskState.DisabledByUser => throw new InvalidOperationException(
-                    "o início automático foi desligado em Configurações > Aplicativos > Inicialização; ative por lá."),
+                    Loc.T("o início automático foi desligado em Configurações > Aplicativos > Inicialização; ative por lá.", "startup was turned off in Settings > Apps > Startup; turn it on there.")),
                 StartupTaskState.DisabledByPolicy => throw new InvalidOperationException(
-                    "bloqueado por uma política do Windows."),
+                    Loc.T("bloqueado por uma política do Windows.", "blocked by a Windows policy.")),
                 _ => false,
             };
         }
 
         using var key = Registry.CurrentUser.CreateSubKey(RunKeyPath, writable: true)
-            ?? throw new InvalidOperationException("Não foi possível abrir as configurações de inicialização do Windows.");
+            ?? throw new InvalidOperationException(Loc.T("Não foi possível abrir as configurações de inicialização do Windows.", "Could not open the Windows startup settings."));
         if (enabled)
         {
             key.SetValue(RunValueName, BuildCommand(), RegistryValueKind.String);
@@ -131,10 +131,10 @@ public sealed class WindowsStartupService
 
     private static string BuildCommand()
     {
-        var path = Environment.ProcessPath ?? throw new InvalidOperationException("Caminho do executável indisponível.");
+        var path = Environment.ProcessPath ?? throw new InvalidOperationException(Loc.T("Caminho do executável indisponível.", "Executable path unavailable."));
         if (path.Contains('"'))
         {
-            throw new InvalidOperationException("O caminho do app contém aspas.");
+            throw new InvalidOperationException(Loc.T("O caminho do app contém aspas.", "The app path contains quotes."));
         }
 
         return $"\"{path}\" {StartupArgument}";

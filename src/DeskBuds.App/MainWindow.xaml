@@ -4,6 +4,7 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:tb="using:H.NotifyIcon"
+    xmlns:l="using:DeskBuds.App.Localization"
     Title="DeskBuds">
 
     <Grid Background="{StaticResource DeskBackgroundBrush}">
@@ -27,27 +28,27 @@
             PaneDisplayMode="Left"
             SelectionChanged="Navigation_SelectionChanged">
             <NavigationView.MenuItems>
-                <NavigationViewItem Content="Visão geral" Tag="overview" IsSelected="True">
+                <NavigationViewItem Content="{l:T Pt='Visão geral', En='Overview'}" Tag="overview" IsSelected="True">
                     <NavigationViewItem.Icon><FontIcon Glyph="&#xE80F;" /></NavigationViewItem.Icon>
                 </NavigationViewItem>
-                <NavigationViewItem Content="Som" Tag="sound">
+                <NavigationViewItem Content="{l:T Pt='Som', En='Sound'}" Tag="sound">
                     <NavigationViewItem.Icon><FontIcon Glyph="&#xE9E9;" /></NavigationViewItem.Icon>
                 </NavigationViewItem>
-                <NavigationViewItem Content="Gestos" Tag="gestures">
+                <NavigationViewItem Content="{l:T Pt='Gestos', En='Gestures'}" Tag="gestures">
                     <NavigationViewItem.Icon><FontIcon Glyph="&#xE815;" /></NavigationViewItem.Icon>
                 </NavigationViewItem>
-                <NavigationViewItem Content="Dispositivo" Tag="device">
+                <NavigationViewItem Content="{l:T Pt='Dispositivo', En='Device'}" Tag="device">
                     <NavigationViewItem.Icon><FontIcon Glyph="&#xE7F6;" /></NavigationViewItem.Icon>
                 </NavigationViewItem>
-                <NavigationViewItem Content="Automação" Tag="automation">
+                <NavigationViewItem Content="{l:T Pt='Automação', En='Automation'}" Tag="automation">
                     <NavigationViewItem.Icon><FontIcon Glyph="&#xE945;" /></NavigationViewItem.Icon>
                 </NavigationViewItem>
             </NavigationView.MenuItems>
             <NavigationView.FooterMenuItems>
-                <NavigationViewItem Content="Laboratório" Tag="lab">
+                <NavigationViewItem Content="{l:T Pt='Laboratório', En='Lab'}" Tag="lab">
                     <NavigationViewItem.Icon><FontIcon Glyph="&#xE9D9;" /></NavigationViewItem.Icon>
                 </NavigationViewItem>
-                <NavigationViewItem Content="Sobre" Tag="about">
+                <NavigationViewItem Content="{l:T Pt='Sobre', En='About'}" Tag="about">
                     <NavigationViewItem.Icon><FontIcon Glyph="&#xE946;" /></NavigationViewItem.Icon>
                 </NavigationViewItem>
             </NavigationView.FooterMenuItems>

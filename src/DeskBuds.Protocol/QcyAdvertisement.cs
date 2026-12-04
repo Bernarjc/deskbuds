@@ -138,7 +138,7 @@ public static class QcyFirmwareVersion
         return value.Length switch
         {
             6 when value[..3].SequenceEqual(value[3..]) => $"V{Join(value[..3])}",
-            6 => $"E V{Join(value[..3])} · D V{Join(value[3..])}",
+            6 => Loc.T($"E V{Join(value[..3])} · D V{Join(value[3..])}", $"L V{Join(value[..3])} · R V{Join(value[3..])}"),
             >= 3 and <= 4 => $"V{Join(value)}",
             _ => Convert.ToHexString(value),
         };

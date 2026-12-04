@@ -3,6 +3,7 @@
     x:Class="DeskBuds.App.Pages.LabPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:l="using:DeskBuds.App.Localization"
     xmlns:vm="using:DeskBuds.App.ViewModels"
     xmlns:core="using:DeskBuds.Core"
     Background="Transparent">
@@ -10,19 +11,19 @@
     <ScrollViewer Style="{StaticResource PageScrollStyle}">
         <StackPanel MaxWidth="980" Padding="32,20,32,40" Spacing="18">
             <StackPanel>
-                <TextBlock Style="{StaticResource PageTitleStyle}" Text="Laboratório de protocolo" />
+                <TextBlock Style="{StaticResource PageTitleStyle}" Text="{l:T Pt='Laboratório de protocolo', En='Protocol lab'}" />
                 <TextBlock Margin="0,4,0,0" Foreground="{StaticResource DeskMutedBrush}" TextWrapping="Wrap"
-                           Text="Veja exatamente o que o app e o fone trocam, descubra o que o seu firmware suporta e transforme capturas do app oficial em botões." />
+                           Text="{l:T Pt='Veja exatamente o que o app e o fone trocam, descubra o que o seu firmware suporta e transforme capturas do app oficial em botões.', En='See exactly what the app and the earbuds exchange, find out what your firmware supports and turn captures of the official app into buttons.'}" />
             </StackPanel>
 
             <Border Style="{StaticResource CardStyle}">
                 <StackPanel Spacing="10">
                     <Grid>
-                        <TextBlock Style="{StaticResource CardTitleStyle}" Text="Tráfego ao vivo" />
+                        <TextBlock Style="{StaticResource CardTitleStyle}" Text="{l:T Pt='Tráfego ao vivo', En='Live traffic'}" />
                         <StackPanel HorizontalAlignment="Right" Orientation="Horizontal" Spacing="8">
-                            <ToggleButton Content="Pausar" IsChecked="{x:Bind ViewModel.TracePaused, Mode=TwoWay}" />
-                            <Button Content="Limpar" Command="{x:Bind ViewModel.ClearTraceCommand}" />
-                            <Button Content="Exportar…" Click="ExportTrace_Click" />
+                            <ToggleButton Content="{l:T Pt='Pausar', En='Pause'}" IsChecked="{x:Bind ViewModel.TracePaused, Mode=TwoWay}" />
+                            <Button Content="{l:T Pt='Limpar', En='Clear'}" Command="{x:Bind ViewModel.ClearTraceCommand}" />
+                            <Button Content="{l:T Pt='Exportar…', En='Export…'}" Click="ExportTrace_Click" />
                         </StackPanel>
                     </Grid>
                     <ListView x:Name="TraceList" Height="300" ItemsSource="{x:Bind ViewModel.Trace}" SelectionMode="None" Background="#22000000" CornerRadius="10">
@@ -51,22 +52,22 @@
                             </DataTemplate>
                         </ListView.ItemTemplate>
                     </ListView>
-                    <TextBlock Style="{StaticResource CaptionStyle}" Text="Endereços Bluetooth nunca aparecem neste registro, então ele pode ser compartilhado em relatórios de problema." />
+                    <TextBlock Style="{StaticResource CaptionStyle}" Text="{l:T Pt='Endereços Bluetooth nunca aparecem neste registro, então ele pode ser compartilhado em relatórios de problema.', En='Bluetooth addresses never appear in this log, so it can be shared in bug reports.'}" />
                 </StackPanel>
             </Border>
 
             <Border Style="{StaticResource CardStyle}">
                 <StackPanel Spacing="10">
-                    <TextBlock Style="{StaticResource CardTitleStyle}" Text="Consultar o fone (somente leitura)" />
+                    <TextBlock Style="{StaticResource CardTitleStyle}" Text="{l:T Pt='Consultar o fone (somente leitura)', En='Query the earbuds (read-only)'}" />
                     <StackPanel Orientation="Horizontal" Spacing="8">
                         <TextBox Width="120" Header="Opcode (hex)" Text="{x:Bind ViewModel.QueryOpcodeText, Mode=TwoWay}" />
-                        <Button VerticalAlignment="Bottom" Content="Consultar" Command="{x:Bind ViewModel.RunQueryCommand}" />
+                        <Button VerticalAlignment="Bottom" Content="{l:T Pt='Consultar', En='Query'}" Command="{x:Bind ViewModel.RunQueryCommand}" />
                     </StackPanel>
                     <TextBlock Style="{StaticResource CaptionStyle}">
-                        <Run Text="Lista segura: " /><Run FontFamily="Cascadia Mono, Consolas" Text="{x:Bind ViewModel.SafeQueryList}" />
+                        <Run Text="{l:T Pt='Lista segura: ', En='Safe list: '}" /><Run FontFamily="Cascadia Mono, Consolas" Text="{x:Bind ViewModel.SafeQueryList}" />
                     </TextBlock>
                     <TextBlock Style="{StaticResource MonoStyle}" TextWrapping="Wrap" Text="{x:Bind ViewModel.LabResult, Mode=OneWay}" />
-                    <Expander HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Header="Características do serviço A001">
+                    <Expander HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Header="{l:T Pt='Características do serviço A001', En='A001 service characteristics'}">
                         <TextBlock Style="{StaticResource MonoStyle}" Text="{x:Bind ViewModel.CharacteristicsText, Mode=OneWay}" />
                     </Expander>
                 </StackPanel>
@@ -74,16 +75,16 @@
 
             <Border Style="{StaticResource CardStyle}" BorderBrush="#55F2B84B">
                 <StackPanel Spacing="10">
-                    <TextBlock Style="{StaticResource CardTitleStyle}" Text="Modo avançado" />
-                    <ToggleSwitch Header="Permitir enviar quadros arbitrários ao fone" IsOn="{x:Bind ViewModel.LabAdvancedMode, Mode=TwoWay}" />
-                    <TextBlock Style="{StaticResource CaptionStyle}" Text="Envie apenas quadros capturados do app oficial no seu próprio fone. Comandos de firmware ficam fora do escopo e nunca devem ser enviados daqui." />
+                    <TextBlock Style="{StaticResource CardTitleStyle}" Text="{l:T Pt='Modo avançado', En='Advanced mode'}" />
+                    <ToggleSwitch Header="{l:T Pt='Permitir enviar quadros arbitrários ao fone', En='Allow sending arbitrary frames to the earbuds'}" IsOn="{x:Bind ViewModel.LabAdvancedMode, Mode=TwoWay}" />
+                    <TextBlock Style="{StaticResource CaptionStyle}" Text="{l:T Pt='Envie apenas quadros capturados do app oficial no seu próprio fone. Comandos de firmware ficam fora do escopo e nunca devem ser enviados daqui.', En='Only send frames captured from the official app on your own earbuds. Firmware commands are out of scope and must never be sent from here.'}" />
                     <StackPanel Orientation="Horizontal" Spacing="8" IsHitTestVisible="{x:Bind ViewModel.LabAdvancedMode, Mode=OneWay}">
-                        <TextBox Width="360" Header="Quadro (hex)" PlaceholderText="FF 03 09 01 01" Text="{x:Bind ViewModel.RawFrameText, Mode=TwoWay}" />
-                        <Button VerticalAlignment="Bottom" Content="Enviar" Command="{x:Bind ViewModel.SendRawFrameCommand}" />
+                        <TextBox Width="360" Header="{l:T Pt='Quadro (hex)', En='Frame (hex)'}" PlaceholderText="FF 03 09 01 01" Text="{x:Bind ViewModel.RawFrameText, Mode=TwoWay}" />
+                        <Button VerticalAlignment="Bottom" Content="{l:T Pt='Enviar', En='Send'}" Command="{x:Bind ViewModel.SendRawFrameCommand}" />
                     </StackPanel>
 
-                    <TextBlock Margin="0,8,0,0" Style="{StaticResource CardTitleStyle}" FontSize="14" Text="Ações personalizadas" />
-                    <TextBlock Style="{StaticResource CaptionStyle}" Text="Ex.: capture o 'Localizar fone' do app oficial, cole o quadro aqui e ganhe um botão no PC." />
+                    <TextBlock Margin="0,8,0,0" Style="{StaticResource CardTitleStyle}" FontSize="14" Text="{l:T Pt='Ações personalizadas', En='Custom actions'}" />
+                    <TextBlock Style="{StaticResource CaptionStyle}" Text="{l:T Pt='Ex.: capture o “Localizar fone” do app oficial, cole o quadro aqui e ganhe um botão no PC.', En='E.g. capture “Find earbud” in the official app, paste the frame here and get a button on your PC.'}" />
                     <ItemsControl ItemsSource="{x:Bind ViewModel.CustomActions}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate x:DataType="core:CustomAction">
@@ -97,8 +98,8 @@
                                         <TextBlock Text="{x:Bind Name}" />
                                         <TextBlock Style="{StaticResource MonoStyle}" Foreground="{StaticResource DeskMutedBrush}" Text="{x:Bind FrameHex}" />
                                     </StackPanel>
-                                    <Button Grid.Column="1" Content="Executar" Tag="{x:Bind}" Click="RunAction_Click" />
-                                    <Button Grid.Column="2" Tag="{x:Bind}" Click="RemoveAction_Click" ToolTipService.ToolTip="Excluir">
+                                    <Button Grid.Column="1" Content="{l:T Pt='Executar', En='Run'}" Tag="{x:Bind}" Click="RunAction_Click" />
+                                    <Button Grid.Column="2" Tag="{x:Bind}" Click="RemoveAction_Click" ToolTipService.ToolTip="{l:T Pt='Excluir', En='Delete'}">
                                         <FontIcon Glyph="&#xE74D;" FontSize="13" />
                                     </Button>
                                 </Grid>
@@ -106,20 +107,20 @@
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
                     <StackPanel Orientation="Horizontal" Spacing="8">
-                        <TextBox Width="200" PlaceholderText="Nome" Text="{x:Bind ViewModel.NewActionName, Mode=TwoWay}" />
-                        <TextBox Width="260" PlaceholderText="Quadro FF..." Text="{x:Bind ViewModel.NewActionFrame, Mode=TwoWay}" />
-                        <Button Content="Adicionar" Command="{x:Bind ViewModel.AddCustomActionCommand}" />
+                        <TextBox Width="200" PlaceholderText="{l:T Pt='Nome', En='Name'}" Text="{x:Bind ViewModel.NewActionName, Mode=TwoWay}" />
+                        <TextBox Width="260" PlaceholderText="{l:T Pt='Quadro FF...', En='Frame FF...'}" Text="{x:Bind ViewModel.NewActionFrame, Mode=TwoWay}" />
+                        <Button Content="{l:T Pt='Adicionar', En='Add'}" Command="{x:Bind ViewModel.AddCustomActionCommand}" />
                     </StackPanel>
                 </StackPanel>
             </Border>
 
             <Border Style="{StaticResource CardStyle}">
                 <StackPanel Spacing="10">
-                    <TextBlock Style="{StaticResource CardTitleStyle}" Text="Captura do app oficial (Android)" />
+                    <TextBlock Style="{StaticResource CardTitleStyle}" Text="{l:T Pt='Captura do app oficial (Android)', En='Official app capture (Android)'}" />
                     <TextBlock Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"
-                               Text="1. No celular: Opções do desenvolvedor › ative 'Registro de rastreamento HCI Bluetooth'. 2. Desligue e ligue o Bluetooth. 3. No app QCY, faça UMA ação por vez (ex.: Localizar fone esquerdo) anotando o horário. 4. Gere um relatório de bug (adb bugreport) e extraia FS/data/misc/bluetooth/logs/btsnoop_hci.log. 5. Carregue o arquivo aqui." />
+                               Text="{l:T Pt='1. No celular: Opções do desenvolvedor › ative “Registro de rastreamento HCI Bluetooth”. 2. Desligue e ligue o Bluetooth. 3. No app QCY, faça UMA ação por vez (ex.: Localizar fone esquerdo) anotando o horário. 4. Gere um relatório de bug (adb bugreport) e extraia FS/data/misc/bluetooth/logs/btsnoop_hci.log. 5. Carregue o arquivo aqui.', En='1. On the phone: Developer options › enable “Bluetooth HCI snoop log”. 2. Turn Bluetooth off and on. 3. In the QCY app, do ONE action at a time (e.g. find left earbud) and note the time. 4. Create a bug report (adb bugreport) and extract FS/data/misc/bluetooth/logs/btsnoop_hci.log. 5. Load the file here.'}" />
                     <StackPanel Orientation="Horizontal" Spacing="8">
-                        <Button Content="Carregar btsnoop_hci.log…" Click="LoadCapture_Click" />
+                        <Button Content="{l:T Pt='Carregar btsnoop_hci.log…', En='Load btsnoop_hci.log…'}" Click="LoadCapture_Click" />
                     </StackPanel>
                     <TextBlock Style="{StaticResource CaptionStyle}" Text="{x:Bind ViewModel.CaptureSummary, Mode=OneWay}" />
                     <ListView MaxHeight="280" ItemsSource="{x:Bind ViewModel.CaptureLines}" SelectionMode="Single" Background="#22000000" CornerRadius="10">

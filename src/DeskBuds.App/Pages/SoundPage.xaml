@@ -3,6 +3,7 @@
     x:Class="DeskBuds.App.Pages.SoundPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:l="using:DeskBuds.App.Localization"
     xmlns:vm="using:DeskBuds.App.ViewModels"
     xmlns:core="using:DeskBuds.Core"
     Background="Transparent">
@@ -10,8 +11,8 @@
     <ScrollViewer Style="{StaticResource PageScrollStyle}">
         <StackPanel MaxWidth="980" Padding="32,20,32,40" Spacing="18">
             <StackPanel>
-                <TextBlock Style="{StaticResource PageTitleStyle}" Text="Som" />
-                <TextBlock Margin="0,4,0,0" Foreground="{StaticResource DeskMutedBrush}" Text="Equalizador de 10 bandas e balanço entre os lados." />
+                <TextBlock Style="{StaticResource PageTitleStyle}" Text="{l:T Pt='Som', En='Sound'}" />
+                <TextBlock Margin="0,4,0,0" Foreground="{StaticResource DeskMutedBrush}" Text="{l:T Pt='Equalizador de 10 bandas e balanço entre os lados.', En='10-band equalizer and left/right balance.'}" />
             </StackPanel>
 
             <Border Style="{StaticResource CardStyle}">
@@ -22,12 +23,12 @@
                             <ColumnDefinition Width="260" />
                         </Grid.ColumnDefinitions>
                         <StackPanel Spacing="4">
-                            <TextBlock Style="{StaticResource CardTitleStyle}" Text="Equalizador" />
+                            <TextBlock Style="{StaticResource CardTitleStyle}" Text="{l:T Pt='Equalizador', En='Equalizer'}" />
                             <TextBlock Style="{StaticResource CaptionStyle}" Text="{x:Bind ViewModel.EqCaption, Mode=OneWay}" />
                         </StackPanel>
                         <ComboBox
                             Grid.Column="1"
-                            Header="Preset do fone"
+                            Header="{l:T Pt='Preset do fone', En='Earbuds preset'}"
                             HorizontalAlignment="Stretch"
                             IsEnabled="{x:Bind ViewModel.PresetsAvailable, Mode=OneWay}"
                             ItemsSource="{x:Bind ViewModel.PresetNames}"
@@ -67,16 +68,16 @@
                         <Button Style="{StaticResource AccentButtonStyle}" Command="{x:Bind ViewModel.ApplyCustomEqualizerCommand}" IsEnabled="{x:Bind ViewModel.CustomEqAvailable, Mode=OneWay}">
                             <StackPanel Orientation="Horizontal" Spacing="8">
                                 <FontIcon Glyph="&#xE8FB;" FontSize="14" />
-                                <TextBlock Text="Aplicar curva no fone" />
+                                <TextBlock Text="{l:T Pt='Aplicar curva no fone', En='Apply curve to earbuds'}" />
                             </StackPanel>
                         </Button>
-                        <Button Command="{x:Bind ViewModel.ResetEqualizerCommand}" Content="Zerar" />
-                        <Button Click="SaveCurve_Click" Content="Salvar curva…" />
-                        <TextBlock VerticalAlignment="Center" Style="{StaticResource CaptionStyle}" Foreground="{StaticResource DeskWarningBrush}" Text="Alterações ainda não gravadas no fone" Visibility="{x:Bind ViewModel.CustomEqDirty, Mode=OneWay}" />
+                        <Button Command="{x:Bind ViewModel.ResetEqualizerCommand}" Content="{l:T Pt='Zerar', En='Reset'}" />
+                        <Button Click="SaveCurve_Click" Content="{l:T Pt='Salvar curva…', En='Save curve…'}" />
+                        <TextBlock VerticalAlignment="Center" Style="{StaticResource CaptionStyle}" Foreground="{StaticResource DeskWarningBrush}" Text="{l:T Pt='Alterações ainda não gravadas no fone', En='Changes not yet written to the earbuds'}" Visibility="{x:Bind ViewModel.CustomEqDirty, Mode=OneWay}" />
                     </StackPanel>
 
                     <StackPanel Spacing="8">
-                        <TextBlock Style="{StaticResource CaptionStyle}" Text="Curvas sugeridas (carregam nos controles; aplique para gravar)" />
+                        <TextBlock Style="{StaticResource CaptionStyle}" Text="{l:T Pt='Curvas sugeridas (carregam nos controles; aplique para gravar)', En='Suggested curves (load into the controls; apply to write)'}" />
                         <ItemsControl ItemsSource="{x:Bind ViewModel.SuggestedCurves}">
                             <ItemsControl.ItemsPanel>
                                 <ItemsPanelTemplate>
@@ -92,8 +93,8 @@
                     </StackPanel>
 
                     <StackPanel Spacing="8">
-                        <TextBlock Style="{StaticResource CaptionStyle}" Text="Minhas curvas" />
-                        <TextBlock Style="{StaticResource CaptionStyle}" Text="Nenhuma curva salva ainda." Visibility="{x:Bind HasNoSavedCurves, Mode=OneWay}" />
+                        <TextBlock Style="{StaticResource CaptionStyle}" Text="{l:T Pt='Minhas curvas', En='My curves'}" />
+                        <TextBlock Style="{StaticResource CaptionStyle}" Text="{l:T Pt='Nenhuma curva salva ainda.', En='No saved curves yet.'}" Visibility="{x:Bind HasNoSavedCurves, Mode=OneWay}" />
                         <ItemsControl ItemsSource="{x:Bind ViewModel.SavedCurves}">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate x:DataType="core:SavedEqualizerCurve">
@@ -104,8 +105,8 @@
                                             <ColumnDefinition Width="Auto" />
                                         </Grid.ColumnDefinitions>
                                         <TextBlock VerticalAlignment="Center" Text="{x:Bind Name}" />
-                                        <Button Grid.Column="1" Content="Carregar" Tag="{x:Bind}" Click="LoadCurve_Click" />
-                                        <Button Grid.Column="2" Tag="{x:Bind}" Click="DeleteCurve_Click" ToolTipService.ToolTip="Excluir">
+                                        <Button Grid.Column="1" Content="{l:T Pt='Carregar', En='Load'}" Tag="{x:Bind}" Click="LoadCurve_Click" />
+                                        <Button Grid.Column="2" Tag="{x:Bind}" Click="DeleteCurve_Click" ToolTipService.ToolTip="{l:T Pt='Excluir', En='Delete'}">
                                             <FontIcon Glyph="&#xE74D;" FontSize="13" />
                                         </Button>
                                     </Grid>
@@ -120,10 +121,10 @@
                 <StackPanel Spacing="10">
                     <Grid>
                         <StackPanel>
-                            <TextBlock Style="{StaticResource CardTitleStyle}" Text="Balanço de canais" />
-                            <TextBlock Style="{StaticResource CaptionStyle}" Text="Útil para compensar diferença de audição entre os ouvidos." />
+                            <TextBlock Style="{StaticResource CardTitleStyle}" Text="{l:T Pt='Balanço de canais', En='Channel balance'}" />
+                            <TextBlock Style="{StaticResource CaptionStyle}" Text="{l:T Pt='Útil para compensar diferença de audição entre os ouvidos.', En='Useful to compensate for hearing differences between ears.'}" />
                         </StackPanel>
-                        <Button HorizontalAlignment="Right" VerticalAlignment="Center" Command="{x:Bind ViewModel.CenterBalanceCommand}" Content="Centralizar" IsEnabled="{x:Bind ViewModel.BalanceAvailable, Mode=OneWay}" />
+                        <Button HorizontalAlignment="Right" VerticalAlignment="Center" Command="{x:Bind ViewModel.CenterBalanceCommand}" Content="{l:T Pt='Centralizar', En='Center'}" IsEnabled="{x:Bind ViewModel.BalanceAvailable, Mode=OneWay}" />
                     </Grid>
                     <Grid ColumnSpacing="12">
                         <Grid.ColumnDefinitions>
@@ -131,11 +132,11 @@
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
-                        <TextBlock VerticalAlignment="Center" Text="E" FontWeight="SemiBold" />
+                        <TextBlock VerticalAlignment="Center" Text="{l:T Pt='E', En='L'}" FontWeight="SemiBold" />
                         <Slider Grid.Column="1" Minimum="0" Maximum="100" StepFrequency="1" TickFrequency="10" TickPlacement="Outside"
                                 IsEnabled="{x:Bind ViewModel.BalanceAvailable, Mode=OneWay}"
                                 Value="{x:Bind ViewModel.Balance, Mode=TwoWay}" />
-                        <TextBlock Grid.Column="2" VerticalAlignment="Center" Text="D" FontWeight="SemiBold" />
+                        <TextBlock Grid.Column="2" VerticalAlignment="Center" Text="{l:T Pt='D', En='R'}" FontWeight="SemiBold" />
                     </Grid>
                     <TextBlock HorizontalAlignment="Center" Style="{StaticResource CaptionStyle}" Text="{x:Bind ViewModel.BalanceText, Mode=OneWay}" />
                 </StackPanel>

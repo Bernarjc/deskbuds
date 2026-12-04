@@ -3,6 +3,7 @@
     x:Class="DeskBuds.App.App"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:l="using:DeskBuds.App.Localization"
     RequestedTheme="Dark">
     <Application.Resources>
         <ResourceDictionary>
@@ -26,6 +27,12 @@
             <SolidColorBrush x:Key="DeskAccentStrongBrush" Color="{StaticResource DeskAccentStrongColor}" />
             <SolidColorBrush x:Key="DeskWarningBrush" Color="{StaticResource DeskWarningColor}" />
             <SolidColorBrush x:Key="DeskSubtleFillBrush" Color="#10FFFFFF" />
+
+            <!-- "Ativado/Desativado" do WinUI seguem o idioma do Windows, não o do app: fixados aqui. -->
+            <Style TargetType="ToggleSwitch" BasedOn="{StaticResource DefaultToggleSwitchStyle}">
+                <Setter Property="OnContent" Value="{l:T Pt='Ativado', En='On'}" />
+                <Setter Property="OffContent" Value="{l:T Pt='Desativado', En='Off'}" />
+            </Style>
 
             <Style x:Key="CardStyle" TargetType="Border">
                 <Setter Property="Background" Value="{StaticResource DeskCardBrush}" />

@@ -36,7 +36,7 @@ public enum WriteOutcome
 public sealed record QcyDeviceState
 {
     public bool IsConnected { get; init; }
-    public string ConnectionName { get; init; } = "Fone QCY";
+    public string ConnectionName { get; init; } = Loc.T("Fone QCY", "QCY earbuds");
     public required QcyProduct Product { get; init; }
     public QcyBattery Battery { get; init; } = QcyBattery.Empty;
     public DateTimeOffset? BatteryUpdatedAt { get; init; }

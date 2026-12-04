@@ -78,7 +78,7 @@ public sealed class QcyConnectionManager : IAsyncDisposable
             await DisconnectCoreAsync();
             if (!await _transport.IsRadioOnAsync(cancellationToken))
             {
-                throw new InvalidOperationException("O Bluetooth do PC está desligado.");
+                throw new InvalidOperationException(Loc.T("O Bluetooth do PC está desligado.", "The PC's Bluetooth is off."));
             }
 
             var nameFilter = NameFilter();
@@ -92,7 +92,7 @@ public sealed class QcyConnectionManager : IAsyncDisposable
             }
             catch (Exception exception) when (exception is not OperationCanceledException)
             {
-                Report($"Estimativa de bateria do Windows indisponível: {exception.Message}");
+                Report(Loc.T($"Estimativa de bateria do Windows indisponível: {exception.Message}", $"Windows battery estimate unavailable: {exception.Message}"));
             }
 
             var candidates = new List<QcyDeviceCandidate>();
@@ -101,7 +101,7 @@ public sealed class QcyConnectionManager : IAsyncDisposable
                 candidates.Add(Remembered.ToCandidate());
             }
 
-            Report("Procurando o fone já conhecido pelo Windows…");
+            Report(Loc.T("Procurando o fone já conhecido pelo Windows…", "Looking for the earbuds Windows already knows…"));
             candidates.AddRange(await _transport.FindCachedQcyDevicesAsync(nameFilter, cancellationToken));
 
             var client = await ConnectFirstAsync(candidates, cancellationToken);
@@ -110,7 +110,7 @@ public sealed class QcyConnectionManager : IAsyncDisposable
                 return client;
             }
 
-            Report("Procurando anúncios BLE do fone… abra o estojo ou tire um fone dele.");
+            Report(Loc.T("Procurando anúncios BLE do fone… abra o estojo ou tire um fone dele.", "Looking for BLE advertisements… open the case or take an earbud out."));
             var advertised = await _transport.ScanAsync(ScanDuration, IsPreferredTarget, cancellationToken);
             foreach (var candidate in advertised)
             {
@@ -119,8 +119,8 @@ public sealed class QcyConnectionManager : IAsyncDisposable
 
             client = await ConnectFirstAsync(advertised.Where(IsAutoConnectTarget), cancellationToken);
             return client ?? throw new InvalidOperationException(advertised.Count == 0
-                ? "Nenhum fone QCY anunciou o canal de controle. Abra o estojo ou tire um fone dele e tente de novo."
-                : "Fones QCY foram encontrados, mas nenhum aceitou a conexão de controle. Escolha um na lista de dispositivos.");
+                ? Loc.T("Nenhum fone QCY anunciou o canal de controle. Abra o estojo ou tire um fone dele e tente de novo.", "No QCY earbuds advertised the control channel. Open the case or take an earbud out and try again.")
+                : Loc.T("Fones QCY foram encontrados, mas nenhum aceitou a conexão de controle. Escolha um na lista de dispositivos.", "QCY earbuds were found, but none accepted the control connection. Pick one from the device list."));
         }
         finally
         {
@@ -153,7 +153,7 @@ public sealed class QcyConnectionManager : IAsyncDisposable
         try
         {
             await DisconnectCoreAsync();
-            Report("Controle desconectado.");
+            Report(Loc.T("Controle desconectado.", "Control disconnected."));
         }
         finally
         {
@@ -212,7 +212,7 @@ public sealed class QcyConnectionManager : IAsyncDisposable
             }
             catch (Exception exception)
             {
-                Report($"Reconexão: {exception.Message}");
+                Report(Loc.T($"Reconexão: {exception.Message}", $"Reconnect: {exception.Message}"));
                 delay = TimeSpan.FromSeconds(Math.Min(delay.TotalSeconds * 2, 60));
             }
         }
@@ -243,9 +243,9 @@ public sealed class QcyConnectionManager : IAsyncDisposable
     private async Task<IQcyDeviceClient> ConnectCandidateAsync(QcyDeviceCandidate candidate, CancellationToken cancellationToken)
     {
         var product = ResolveProduct(candidate);
-        Report($"Conectando ao serviço de controle do {product.Name}…");
+        Report(Loc.T($"Conectando ao serviço de controle do {product.Name}…", $"Connecting to the {product.Name} control service…"));
         var connection = await _transport.ConnectAsync(candidate, cancellationToken);
-        Report("Lendo bateria e configurações…");
+        Report(Loc.T("Lendo bateria e configurações…", "Reading battery and settings…"));
         IQcyDeviceClient client = QcyServiceLayout.ForService(connection.ServiceUuid).Protocol == QcyWireProtocol.JieliRcsp
             ? await JlRcspDeviceClient.CreateAsync(
                 connection,
@@ -267,7 +267,7 @@ public sealed class QcyConnectionManager : IAsyncDisposable
         Remembered = remembered;
         DeviceRemembered?.Invoke(this, remembered);
         ClientChanged?.Invoke(this, client);
-        Report($"{product.Name} conectado.");
+        Report(Loc.T($"{product.Name} conectado.", $"{product.Name} connected."));
         return client;
     }
 

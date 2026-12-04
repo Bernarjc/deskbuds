@@ -144,7 +144,7 @@ public sealed class WindowsBluetoothTransport : IBluetoothTransport
                 if (string.IsNullOrWhiteSpace(name))
                 {
                     name = QcyProductCatalog.FindByVendor(advertisement.VendorId)?.Name
-                        ?? $"Fone QCY ({advertisement.VendorId})";
+                        ?? Loc.T($"Fone QCY ({advertisement.VendorId})", $"QCY earbuds ({advertisement.VendorId})");
                 }
 
                 var candidate = new QcyDeviceCandidate(
@@ -180,7 +180,7 @@ public sealed class WindowsBluetoothTransport : IBluetoothTransport
             watcher.Start();
             if (watcher.Status == BluetoothLEAdvertisementWatcherStatus.Aborted)
             {
-                throw new InvalidOperationException("O Windows recusou a varredura BLE. Verifique se o Bluetooth está ligado.");
+                throw new InvalidOperationException(Loc.T("O Windows recusou a varredura BLE. Verifique se o Bluetooth está ligado.", "Windows refused the BLE scan. Check that Bluetooth is on."));
             }
 
             await Task.Delay(duration, earlyStop.Token);
@@ -241,12 +241,12 @@ public sealed class WindowsBluetoothTransport : IBluetoothTransport
                     return attempt.Connection;
                 }
 
-                diagnostics.Add($"nova tentativa {retry} · {attempt.Diagnostic}");
+                diagnostics.Add(Loc.T($"nova tentativa {retry} · {attempt.Diagnostic}", $"retry {retry} · {attempt.Diagnostic}"));
             }
         }
 
         throw new InvalidOperationException(diagnostics.Count == 0
-            ? "Nenhum endereço de controle QCY foi anunciado."
+            ? Loc.T("Nenhum endereço de controle QCY foi anunciado.", "No QCY control address was advertised.")
             : string.Join(Environment.NewLine, diagnostics));
     }
 
@@ -268,7 +268,7 @@ public sealed class WindowsBluetoothTransport : IBluetoothTransport
         }
         catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
         {
-            return new(null, false, $"{QcyAdvertisement.RedactAddress(address)}: sem resposta em {AttemptTimeout.TotalSeconds:0} s");
+            return new(null, false, Loc.T($"{QcyAdvertisement.RedactAddress(address)}: sem resposta em {AttemptTimeout.TotalSeconds:0} s", $"{QcyAdvertisement.RedactAddress(address)}: no response in {AttemptTimeout.TotalSeconds:0} s"));
         }
     }
 
@@ -287,7 +287,7 @@ public sealed class WindowsBluetoothTransport : IBluetoothTransport
                 .AsTask(cancellationToken);
             if (bluetoothDevice is null)
             {
-                return new(null, false, $"{label}: dispositivo BLE indisponível");
+                return new(null, false, Loc.T($"{label}: dispositivo BLE indisponível", $"{label}: BLE device unavailable"));
             }
 
             GattDeviceServicesResult? services = null;
@@ -314,7 +314,7 @@ public sealed class WindowsBluetoothTransport : IBluetoothTransport
             {
                 var available = await DescribeServicesAsync(bluetoothDevice, cancellationToken);
                 bluetoothDevice.Dispose();
-                return new(null, reached, $"{label}: nenhum serviço QCY (A001/A002) encontrado ({services?.Status}){available}");
+                return new(null, reached, Loc.T($"{label}: nenhum serviço QCY (A001/A002) encontrado ({services?.Status}){available}", $"{label}: no QCY service (A001/A002) found ({services?.Status}){available}"));
             }
 
             for (var index = 1; index < services.Services.Count; index++)
@@ -323,7 +323,7 @@ public sealed class WindowsBluetoothTransport : IBluetoothTransport
             }
 
             var connection = await WindowsBluetoothDeviceConnection.CreateAsync(bluetoothDevice, services.Services[0], cancellationToken);
-            return new(connection, true, $"{label}: conectado");
+            return new(connection, true, Loc.T($"{label}: conectado", $"{label}: connected"));
         }
         catch (Exception exception) when (exception is not OperationCanceledException)
         {
@@ -343,7 +343,7 @@ public sealed class WindowsBluetoothTransport : IBluetoothTransport
                 service.Dispose();
             }
 
-            return names.Length == 0 ? " · nenhum serviço GATT" : $" · serviços: {string.Join(", ", names)}";
+            return names.Length == 0 ? Loc.T(" · nenhum serviço GATT", " · no GATT services") : Loc.T(" · serviços: ", " · services: ") + string.Join(", ", names);
         }
         catch (Exception exception) when (exception is not OperationCanceledException)
         {
@@ -373,7 +373,7 @@ public sealed class WindowsBluetoothTransport : IBluetoothTransport
         // Correção: o upstream atribuía o vendor ID do N70 a qualquer entrada de cache. Aqui o
         // vendor fica desconhecido (null) e o produto é resolvido pelo nome ou pela memória local.
         return new QcyDeviceCandidate(
-            string.IsNullOrWhiteSpace(device.Name) ? fallbackName ?? "Fone QCY" : device.Name,
+            string.IsNullOrWhiteSpace(device.Name) ? fallbackName ?? Loc.T("Fone QCY", "QCY earbuds") : device.Name,
             device.BluetoothAddress,
             null,
             null,

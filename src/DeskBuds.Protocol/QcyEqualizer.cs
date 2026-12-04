@@ -96,7 +96,7 @@ public sealed record QcyEqualizerCurve(
     {
         if (gains.Count != Bands.Count)
         {
-            throw new ArgumentException($"Esta curva tem {Bands.Count} bandas; recebi {gains.Count}.", nameof(gains));
+            throw new ArgumentException(Loc.T($"Esta curva tem {Bands.Count} bandas; recebi {gains.Count}.", $"This curve has {Bands.Count} bands; got {gains.Count}."), nameof(gains));
         }
 
         return this with

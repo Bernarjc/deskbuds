@@ -16,8 +16,8 @@ public sealed class BatteryAlertMonitor
     public IReadOnlyList<string> Evaluate(QcyBattery battery)
     {
         var alerts = new List<string>();
-        Check("Fone esquerdo", battery.Left, battery.LeftCharging, alerts);
-        Check("Fone direito", battery.Right, battery.RightCharging, alerts);
+        Check(Loc.T("Fone esquerdo", "Left earbud"), battery.Left, battery.LeftCharging, alerts);
+        Check(Loc.T("Fone direito", "Right earbud"), battery.Right, battery.RightCharging, alerts);
         return alerts;
     }
 
@@ -89,46 +89,46 @@ public static class Labels
 {
     public static string Action(QcyKeyAction action) => action switch
     {
-        QcyKeyAction.None => "Sem ação",
-        QcyKeyAction.PlayPause => "Tocar / pausar",
-        QcyKeyAction.PreviousTrack => "Faixa anterior",
-        QcyKeyAction.NextTrack => "Próxima faixa",
-        QcyKeyAction.VoiceAssistant => "Assistente de voz",
-        QcyKeyAction.VolumeUp => "Aumentar volume",
-        QcyKeyAction.VolumeDown => "Diminuir volume",
-        QcyKeyAction.GameMode => "Modo jogo",
-        QcyKeyAction.AnswerCall => "Atender chamada",
-        QcyKeyAction.RejectCall => "Recusar chamada",
-        QcyKeyAction.HoldCall => "Colocar em espera",
-        QcyKeyAction.Redial => "Rediscar",
-        _ => $"Função 0x{(byte)action:X2}",
+        QcyKeyAction.None => Loc.T("Sem ação", "No action"),
+        QcyKeyAction.PlayPause => Loc.T("Tocar / pausar", "Play / pause"),
+        QcyKeyAction.PreviousTrack => Loc.T("Faixa anterior", "Previous track"),
+        QcyKeyAction.NextTrack => Loc.T("Próxima faixa", "Next track"),
+        QcyKeyAction.VoiceAssistant => Loc.T("Assistente de voz", "Voice assistant"),
+        QcyKeyAction.VolumeUp => Loc.T("Aumentar volume", "Volume up"),
+        QcyKeyAction.VolumeDown => Loc.T("Diminuir volume", "Volume down"),
+        QcyKeyAction.GameMode => Loc.T("Modo jogo", "Game mode"),
+        QcyKeyAction.AnswerCall => Loc.T("Atender chamada", "Answer call"),
+        QcyKeyAction.RejectCall => Loc.T("Recusar chamada", "Reject call"),
+        QcyKeyAction.HoldCall => Loc.T("Colocar em espera", "Hold call"),
+        QcyKeyAction.Redial => Loc.T("Rediscar", "Redial"),
+        _ => Loc.T($"Função 0x{(byte)action:X2}", $"Function 0x{(byte)action:X2}"),
     };
 
     public static string Action(byte id) =>
-        Enum.IsDefined((QcyKeyAction)id) ? Action((QcyKeyAction)id) : $"Função desconhecida 0x{id:X2}";
+        Enum.IsDefined((QcyKeyAction)id) ? Action((QcyKeyAction)id) : Loc.T($"Função desconhecida 0x{id:X2}", $"Unknown function 0x{id:X2}");
 
     public static string Gesture(QcyGesture gesture)
     {
         var kind = gesture.Kind switch
         {
-            QcyGestureKind.SingleTap => "Toque único",
-            QcyGestureKind.DoubleTap => "Toque duplo",
-            QcyGestureKind.TripleTap => "Toque triplo",
-            QcyGestureKind.QuadTap => "Toque quádruplo",
-            _ => "Pressionar e segurar",
+            QcyGestureKind.SingleTap => Loc.T("Toque único", "Single tap"),
+            QcyGestureKind.DoubleTap => Loc.T("Toque duplo", "Double tap"),
+            QcyGestureKind.TripleTap => Loc.T("Toque triplo", "Triple tap"),
+            QcyGestureKind.QuadTap => Loc.T("Toque quádruplo", "Quadruple tap"),
+            _ => Loc.T("Pressionar e segurar", "Press and hold"),
         };
         return kind;
     }
 
-    public static string Side(QcySide side) => side == QcySide.Left ? "Esquerdo" : "Direito";
+    public static string Side(QcySide side) => side == QcySide.Left ? Loc.T("Esquerdo", "Left") : Loc.T("Direito", "Right");
 
     public static string AutoPowerOff(ushort? minutes, QcyProduct product) => minutes switch
     {
         null => "—",
-        ushort value when QcyProductCatalog.IsAutoPowerOffNever(product, value) => "Nunca",
-        < 60 => $"{minutes} minutos",
-        ushort value when value % 60 == 0 => value == 60 ? "1 hora" : $"{value / 60} horas",
-        _ => $"{minutes} minutos",
+        ushort value when QcyProductCatalog.IsAutoPowerOffNever(product, value) => Loc.T("Nunca", "Never"),
+        < 60 => Loc.T($"{minutes} minutos", $"{minutes} minutes"),
+        ushort value when value % 60 == 0 => value == 60 ? Loc.T("1 hora", "1 hour") : Loc.T($"{value / 60} horas", $"{value / 60} hours"),
+        _ => Loc.T($"{minutes} minutos", $"{minutes} minutes"),
     };
 }
 
@@ -137,12 +137,12 @@ public static class SuggestedCurves
 {
     public static IReadOnlyList<SavedEqualizerCurve> All { get; } =
     [
-        new("Plano", [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]),
-        new("Graves suaves", [4, 3.5, 2.5, 1, 0, 0, 0, 0, 0.5, 1]),
-        new("Voz e podcast", [-3, -2, -1, 0, 1.5, 3, 3.5, 2.5, 1, 0]),
-        new("Clareza (agudos)", [0, 0, 0, 0, 0, 0.5, 1.5, 3, 4, 4.5]),
-        new("Jogos (passos)", [-2, -1.5, -1, 0, 0, 1, 3, 4, 2.5, 1]),
-        new("Noturno (volume baixo)", [3, 2.5, 1.5, 0.5, 0, 0, 0.5, 1.5, 2, 2]),
-        new("Em V", [4.5, 3.5, 2, 0, -1.5, -1.5, 0, 2, 3.5, 4.5]),
+        new(Loc.T("Plano", "Flat"), [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]),
+        new(Loc.T("Graves suaves", "Gentle bass"), [4, 3.5, 2.5, 1, 0, 0, 0, 0, 0.5, 1]),
+        new(Loc.T("Voz e podcast", "Voice and podcast"), [-3, -2, -1, 0, 1.5, 3, 3.5, 2.5, 1, 0]),
+        new(Loc.T("Clareza (agudos)", "Clarity (treble)"), [0, 0, 0, 0, 0, 0.5, 1.5, 3, 4, 4.5]),
+        new(Loc.T("Jogos (passos)", "Games (footsteps)"), [-2, -1.5, -1, 0, 0, 1, 3, 4, 2.5, 1]),
+        new(Loc.T("Noturno (volume baixo)", "Night (low volume)"), [3, 2.5, 1.5, 0.5, 0, 0, 0.5, 1.5, 2, 2]),
+        new(Loc.T("Em V", "V-shape"), [4.5, 3.5, 2, 0, -1.5, -1.5, 0, 2, 3.5, 4.5]),
     ];
 }

@@ -155,8 +155,8 @@ public sealed partial class MainWindow : Window
         }
 
         ViewModel.HotkeyStatus = failures.Count == 0
-            ? "Atalhos ativos funcionam mesmo com o app na bandeja."
-            : $"Outro programa já usa: {string.Join(", ", failures)}.";
+            ? Loc.T("Atalhos ativos funcionam mesmo com o app na bandeja.", "Active shortcuts work even with the app in the tray.")
+            : Loc.T($"Outro programa já usa: {string.Join(", ", failures)}.", $"Another program already uses: {string.Join(", ", failures)}.");
     }
 
     private void Navigation_SelectionChanged(NavigationView sender, NavigationViewSelectionChangedEventArgs args)
