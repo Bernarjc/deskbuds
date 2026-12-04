@@ -1,5 +1,7 @@
 # DeskBuds — controle para fones QCY no Windows
 
+**Português** · [English](README.en.md)
+
 Controle aberto e local do **QCY Buds** no Windows, por **Bernardino JC** (deskbuds.app@gmail.com).
 Derivado do [OpenQCY Desktop](https://github.com/GiorgioRafael/OpenQCY-Desktop) (MIT), reescrito para o
 QCY Buds, com os defeitos do original corrigidos e recursos de PC que o app do celular não tem.
@@ -109,7 +111,7 @@ src/DeskBuds.Core       preferências, automações, rótulos, curvas sugeridas
 src/DeskBuds.Bluetooth  GATT do Windows
 src/DeskBuds.App        WinUI 3 (Windows App SDK 2.3), bandeja H.NotifyIcon
 tools/DeskBuds.Probe    deskbuds-probe: scan, info, gatt, escutar, query, btsnoop
-tests/DeskBuds.Tests    68 testes, incluindo bytes reais da captura do QCY Buds
+tests/DeskBuds.Tests    70 testes, incluindo bytes reais da captura do QCY Buds
 ```
 
 ## Compilar e executar
@@ -131,7 +133,7 @@ Se ele foi útil para você, considere apoiar:
   No app do seu banco: *Pix › Pagar › Chave Pix*, cole a chave e escolha o valor.
 - **Ko-fi (internacional):** _em breve_
 
-Também ajuda muito: deixar uma ⭐ no repositório, relatar problemas e mandar capturas de outros modelos.
+Também ajuda muito: deixar uma ⭐ no repositório, avaliar o app na [Microsoft Store](https://apps.microsoft.com/detail/9P6H5D128G67), relatar problemas e mandar capturas de outros modelos.
 
 ## Contato
 
