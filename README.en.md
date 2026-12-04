@@ -103,7 +103,8 @@ dotnet run --project tools/DeskBuds.Probe -- scan
 ## Support the project
 
 DeskBuds is and will stay free: no feature is locked behind a donation.
-What helps most: a ⭐ on the repository, a rating on the
+If it helped you, you can leave a tip on **[Ko-fi](https://ko-fi.com/deskbuds)** (PayPal).
+It also helps a lot to leave a ⭐ on the repository, a rating on the
 [Microsoft Store](https://apps.microsoft.com/detail/9P6H5D128G67), bug reports and captures from other models.
 
 ## Contact

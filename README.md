@@ -132,7 +132,7 @@ Se ele foi útil para você, considere apoiar:
 
 - **Pix (chave aleatória):** `0252801f-b2cf-42b2-8a3b-722af75f9b57`
   No app do seu banco: *Pix › Pagar › Chave Pix*, cole a chave e escolha o valor.
-- **Ko-fi (internacional):** _em breve_
+- **Ko-fi (internacional, via PayPal):** [ko-fi.com/deskbuds](https://ko-fi.com/deskbuds)
 
 Também ajuda muito: deixar uma ⭐ no repositório, avaliar o app na [Microsoft Store](https://apps.microsoft.com/detail/9P6H5D128G67), relatar problemas e mandar capturas de outros modelos.
 

@@ -1,6 +1,6 @@
 # Política de privacidade do DeskBuds
 
-*Última atualização: 1º de dezembro de 2026*
+*Última atualização: 4 de dezembro de 2026*
 
 O DeskBuds é um aplicativo gratuito e de código aberto para Windows que controla fones de ouvido
 Bluetooth compatíveis. Ele foi feito para funcionar **sem conta, sem nuvem e sem anúncios**.
@@ -25,8 +25,9 @@ ferramentas de análise e não exibe anúncios. O app não acessa a internet par
   confira antes o conteúdo: ele pode conter o endereço Bluetooth do fone.
 
 ## Doações
-O app mostra uma chave Pix para doações voluntárias. O pagamento acontece no app do seu banco,
-fora do DeskBuds, que não recebe nenhum dado da transação.
+As doações são voluntárias e acontecem fora do DeskBuds: o Pix no app do seu banco e o Ko-fi
+(ko-fi.com/deskbuds) no site do Ko-fi, com PayPal. O DeskBuds não recebe nenhum dado da transação;
+os dados informados ao Ko-fi ou ao PayPal seguem as políticas desses serviços.
 
 ## Crianças
 O app não coleta dados de ninguém, inclusive de crianças.
@@ -47,4 +48,6 @@ and no ads. Settings (including the last used earbuds' Bluetooth address) are st
 in `%LOCALAPPDATA%\DeskBuds`, and are removed by deleting that folder or uninstalling the app.
 The app talks only to the earbuds you choose, directly over Bluetooth. The optional automatic game
 mode checks the foreground program's name locally and never stores or sends it.
+Donations are voluntary and happen outside the app (Pix in your bank app, or Ko-fi with PayPal at
+ko-fi.com/deskbuds); DeskBuds receives no data from them.
 Contact: deskbuds.app@gmail.com.
