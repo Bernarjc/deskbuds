@@ -390,10 +390,16 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
 
     private void ApplyState(QcyDeviceState state)
     {
+        var justConnected = state.IsConnected && !IsConnected;
         _syncing = true;
         try
         {
             IsConnected = state.IsConnected;
+            if (justConnected && RatingPromptPolicy.RecordConnectedDay(_settings, DateOnly.FromDateTime(DateTime.Now)))
+            {
+                Persist();
+            }
+
             OnPropertyChanged(nameof(IsDisconnected));
             ConnectionText = state.IsConnected ? "Conectado" : "Desconectado";
             ProductName = state.Product.Name;
@@ -1424,6 +1430,14 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
     }
 
     private void Persist() => _store.Save(_settings);
+
+    public bool IsRatingPromptDue => IsConnected && RatingPromptPolicy.IsDue(_settings);
+
+    public void MarkRatingPromptDone()
+    {
+        _settings.RatingPromptDone = true;
+        Persist();
+    }
 
     private async Task RefreshStartupStateAsync()
     {

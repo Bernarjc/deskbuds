@@ -282,3 +282,24 @@ public static partial class ForegroundProcess
     [DllImport("user32.dll")]
     private static extern uint GetWindowThreadProcessId(nint window, out uint processId);
 }
+
+/// <summary>Janela de avaliação da própria Microsoft Store (só na versão empacotada).</summary>
+public static class StoreRating
+{
+    /// <returns>true se o pedido terminou (avaliou ou dispensou) e não deve ser repetido.</returns>
+    public static async Task<bool> RequestAsync(nint window)
+    {
+        try
+        {
+            var context = Windows.Services.Store.StoreContext.GetDefault();
+            WinRT.Interop.InitializeWithWindow.Initialize(context, window);
+            var result = await context.RequestRateAndReviewAppAsync();
+            // Sem rede: tenta de novo numa próxima conexão. Qualquer outro resultado encerra.
+            return result.Status != Windows.Services.Store.StoreRateAndReviewStatus.NetworkError;
+        }
+        catch (Exception exception) when (exception is COMException or InvalidOperationException or UnauthorizedAccessException)
+        {
+            return true;
+        }
+    }
+}

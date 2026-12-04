@@ -57,6 +57,37 @@ public sealed class AppSettings
     public HotkeyBinding ToggleGameModeHotkey { get; set; } = new(false, 0x0002 | 0x0001, 0x47); // Ctrl+Alt+G
     public HotkeyBinding NextPresetHotkey { get; set; } = new(false, 0x0002 | 0x0001, 0x45); // Ctrl+Alt+E
     public bool StartMinimized { get; set; } = true;
+
+    // Pedido de avaliação na Store (uma vez só, depois de alguns dias de uso real)
+    public int ConnectedDays { get; set; }
+    public string? LastConnectedDay { get; set; }
+    public bool RatingPromptDone { get; set; }
+}
+
+/// <summary>
+/// Quando pedir avaliação na Microsoft Store: só depois de o fone conectar em
+/// <see cref="DaysBeforePrompt"/> dias diferentes, e uma única vez.
+/// </summary>
+public static class RatingPromptPolicy
+{
+    public const int DaysBeforePrompt = 5;
+
+    /// <summary>Conta o dia de hoje como dia de uso. Devolve true se mudou algo (precisa salvar).</summary>
+    public static bool RecordConnectedDay(AppSettings settings, DateOnly today)
+    {
+        var key = today.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
+        if (settings.RatingPromptDone || settings.LastConnectedDay == key)
+        {
+            return false;
+        }
+
+        settings.LastConnectedDay = key;
+        settings.ConnectedDays++;
+        return true;
+    }
+
+    public static bool IsDue(AppSettings settings) =>
+        !settings.RatingPromptDone && settings.ConnectedDays >= DaysBeforePrompt;
 }
 
 /// <summary>Guarda as preferências em JSON com gravação atômica e atraso para agrupar mudanças.</summary>

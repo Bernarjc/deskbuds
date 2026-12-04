@@ -7,6 +7,30 @@ using DeskBuds.Protocol.Capture;
 namespace DeskBuds.Tests;
 
 [TestClass]
+public sealed class RatingPromptTests
+{
+    [TestMethod]
+    public void CountsEachDayOnceAndAsksAfterFiveDays()
+    {
+        var settings = new AppSettings();
+        var day = new DateOnly(2026, 12, 4);
+        for (var i = 0; i < RatingPromptPolicy.DaysBeforePrompt - 1; i++)
+        {
+            Assert.IsTrue(RatingPromptPolicy.RecordConnectedDay(settings, day.AddDays(i)));
+            Assert.IsFalse(RatingPromptPolicy.RecordConnectedDay(settings, day.AddDays(i)));
+        }
+
+        Assert.IsFalse(RatingPromptPolicy.IsDue(settings));
+        RatingPromptPolicy.RecordConnectedDay(settings, day.AddDays(10));
+        Assert.IsTrue(RatingPromptPolicy.IsDue(settings));
+
+        settings.RatingPromptDone = true;
+        Assert.IsFalse(RatingPromptPolicy.IsDue(settings));
+        Assert.IsFalse(RatingPromptPolicy.RecordConnectedDay(settings, day.AddDays(11)));
+    }
+}
+
+[TestClass]
 public sealed class SettingsTests
 {
     [TestMethod]

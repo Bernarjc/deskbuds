@@ -46,6 +46,13 @@ public sealed partial class MainWindow : Window
         _hotkeys = new HotkeyService(WinRT.Interop.WindowNative.GetWindowHandle(this));
         ViewModel.HotkeysChanged += (_, _) => RegisterHotkeys();
         ViewModel.AlertRequested += (_, alert) => ShowTrayNotification(alert.Title, alert.Message);
+        ViewModel.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(MainViewModel.IsConnected))
+            {
+                TryAskForRating();
+            }
+        };
         RegisterHotkeys();
     }
 
@@ -70,6 +77,36 @@ public sealed partial class MainWindow : Window
         AppWindow.IsShownInSwitchers = true;
         WindowExtensions.Show(this, disableEfficiencyMode: true);
         Activate();
+        TryAskForRating();
+    }
+
+    private bool _ratingInProgress;
+
+    /// <summary>
+    /// Pede avaliação na Store uma única vez, depois de alguns dias de uso, e só com a janela
+    /// aberta e o fone conectado: nunca interrompe quem está só na bandeja.
+    /// </summary>
+    private async void TryAskForRating()
+    {
+        if (_ratingInProgress || !AppPackage.IsPackaged || !ViewModel.IsRatingPromptDue || !AppWindow.IsVisible)
+        {
+            return;
+        }
+
+        _ratingInProgress = true;
+        try
+        {
+            await Task.Delay(TimeSpan.FromSeconds(4));
+            if (ViewModel.IsRatingPromptDue && AppWindow.IsVisible &&
+                await StoreRating.RequestAsync(WinRT.Interop.WindowNative.GetWindowHandle(this)))
+            {
+                ViewModel.MarkRatingPromptDone();
+            }
+        }
+        finally
+        {
+            _ratingInProgress = false;
+        }
     }
 
     public void StartHidden()
